@@ -1,0 +1,37 @@
+﻿@using CheckChildcareEligibility.Admin.Domain.Enums.WorkingFamilies
+@using CheckChildcareEligibility.Admin.Helpers
+@using CheckChildcareEligibility.Admin.Domain.Constants;
+@model FosterCodeUpdateStatusViewModel
+@{
+    string action = Model.Action.ToString();
+    string headingMessage = action + " eligibility code for " + Model.ChildFirstName + " " + Model.ChildLastName + "?";
+    ViewData["Title"] = headingMessage;
+
+}
+<div class="govuk-grid-column-two-thirds">
+    <a class="govuk-back-link backLinkJS"
+       href="@Url.ActionLink("Code_Record_FF", "FosterFamilies", new { Model.FosterChildId })">Back</a>
+
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-full">
+            <h1 class="govuk-heading-l">@headingMessage</h1>
+            <form asp-controller="FosterFamilies" asp-action="@action" method="post">
+                @if (Model != null)
+                {
+                    <input asp-for="FosterChildId" type="hidden" />
+                }
+                <div class="govuk-grid-row">
+                    <div class="govuk-grid-column-two-thirds">
+                        <p>@Model?.Message</p>
+                        <button type="submit" class="govuk-button" data-module="govuk-button">
+                             @action code 
+                        </button>
+                        <a class="govuk-button govuk-button--secondary" data-module="govuk-button" role="button" draggable="false" href="@Url.ActionLink("Code_Record_FF", "FosterFamilies", new { Model.FosterChildId })">Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="/js/validationSummary.js"></script>

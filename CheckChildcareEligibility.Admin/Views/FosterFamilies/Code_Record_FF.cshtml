@@ -1,5 +1,6 @@
 ﻿@using CheckChildcareEligibility.Admin.Domain.Enums.WorkingFamilies
 @using CheckChildcareEligibility.Admin.Helpers
+@using CheckChildcareEligibility.Admin.Domain.Constants;
 @model FosterFamiliesCodeResponseViewModel
 @{
     ViewData["Title"] = "Eligibility code for " + Model.Response.ChildFirstName + " " + Model.Response.ChildLastName;
@@ -38,14 +39,14 @@
             <h1 class="govuk-heading-l">@ViewData["Title"]</h1>
 
             @if (DateTime.UtcNow.Date >= Model.CodeProperties.ReconfirmationProperties.StartDate &&
-            !Model.CodeProperties.ChildTooOld)
+            !Model.CodeProperties.ChildTooOld && Model.CodeStatus == FosterFamiliesConstants.Status.Active)
             {
                 <a href="@Url.ActionLink("Enter_Reconfirm_Date_FF", "FosterFamilies", new { Model.Response.FosterChildId })"
                    role="button" draggable="false" class="govuk-button" data-module="govuk-button">
                     Reconfirm eligibility code
                 </a>
             }
-
+            <partial name="UpdateStatusPartial" model="Model"/>
             <div class="govuk-summary-card">
                 <div class="govuk-summary-card__title-wrapper">
                     <h2 class="govuk-summary-card__title">

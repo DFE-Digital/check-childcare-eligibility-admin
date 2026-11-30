@@ -1,5 +1,6 @@
 ﻿using CheckChildcareEligibility.Admin.Boundary.Requests;
 using CheckChildcareEligibility.Admin.Domain.Constants;
+using CheckChildcareEligibility.Admin.Domain.Enums.FosterFamilies;
 using CheckChildcareEligibility.Admin.Infrastructure;
 using CheckChildcareEligibility.Admin.Models;
 using CheckChildcareEligibility.Admin.Services;
@@ -1037,6 +1038,20 @@ namespace CheckChildcareEligibility.Admin.Controllers
                 fosterCodeReconfirmDateViewModel = new FosterCodeReconfirmDateViewModel { FosterChildId = fosterChildId };
             }
             return View("Enter_Reconfirm_Date_Details_FF", fosterCodeReconfirmDateViewModel);
+        }
+        [HttpGet("ArchiveCode/{fosterChildId}")]
+        public async Task<IActionResult> Archive_Code_FF(Guid fosterChildId , string childFirstName, string childLastName) {
+
+            FosterCodeUpdateStatusViewModel viewModel = new FosterCodeUpdateStatusViewModel(fosterChildId, childFirstName, childLastName, UpdateCodeStatusAction.Archive);
+
+            return View("UpdateStatus_Code_FF", viewModel);
+        }
+        [HttpGet("RestoreCode/{fosterChildId}")]
+        public async Task<IActionResult> Restore_Code_FF(Guid fosterChildId, string childFirstName, string childLastName)
+        {
+
+            FosterCodeUpdateStatusViewModel viewModel = new FosterCodeUpdateStatusViewModel(fosterChildId,childFirstName,childLastName, UpdateCodeStatusAction.Restore);
+            return View("UpdateStatus_Code_FF", viewModel);
         }
 
         [HttpPost("EnterReconfirmDate")]

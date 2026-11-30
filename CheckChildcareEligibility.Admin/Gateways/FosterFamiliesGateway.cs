@@ -1,6 +1,6 @@
 ﻿using CheckChildcareEligibility.Admin.Boundary.Requests;
 using CheckChildcareEligibility.Admin.Boundary.Responses;
-using CheckChildcareEligibility.Admin.Domain.Enums;
+using CheckChildcareEligibility.Admin.Domain.Enums.FosterFamilies;
 using CheckChildcareEligibility.Admin.Gateways.Interfaces;
 using Newtonsoft.Json;
 
