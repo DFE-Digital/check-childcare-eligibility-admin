@@ -25,6 +25,39 @@ public class FosterFamiliesGateway : BaseGateway, IFosterFamiliesGateway
         _httpClient = httpClient;
     }
 
+    public async Task ArchiveFosterChild(Guid fosterChildId) {
+
+        var url = FosterFamiliesUrlsDict[FosterFamiliesUrls.FosterChild].Replace("{fosterChildId}", fosterChildId.ToString());
+
+        try
+        {
+            _ =  await ApiDataPatchAsynch($"{url}/archive", new object(), new object());
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Patch ArchiveFosterChild failed. uri:-{_httpClient.BaseAddress}{url}");
+            _logger.LogTrace(ex, $"Patch ArchiveFosterChild failed. uri:-{_httpClient.BaseAddress}{url}");
+            throw;
+        }
+        
+    }
+    public async Task RestoreFosterChild(Guid fosterChildId)
+    {
+
+        var url = FosterFamiliesUrlsDict[FosterFamiliesUrls.FosterChild].Replace("{fosterChildId}", fosterChildId.ToString());
+
+        try
+        {
+            _ = await ApiDataPatchAsynch($"{url}/restore", new object(), new object());
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Patch RestoreFosterChild failed. uri:-{_httpClient.BaseAddress}{url}");
+            _logger.LogTrace(ex, $"Patch RestoreFosterChild failed. uri:-{_httpClient.BaseAddress}{url}");
+            throw;
+        }
+
+    }
     public async Task<FosterFamiliesSearchResponse> GetFosterFamiliesSearchRecords(int pageNumber, int pageSize, string ninoFilter = "")
     {
         var url = FosterFamiliesUrlsDict[FosterFamiliesUrls.FosterFamilySearch];

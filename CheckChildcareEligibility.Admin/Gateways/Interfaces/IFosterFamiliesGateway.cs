@@ -20,9 +20,12 @@ public interface IFosterFamiliesGateway
     Task UpdateFosterCarer(Guid fosterCarerId, UpdateFosterCarerRequest request);
 
     Task UpdateFosterChild(Guid fosterChildId, UpdateFosterChildRequest request);
+    Task ArchiveFosterChild(Guid fosterChildId);
+    Task RestoreFosterChild(Guid fosterChildId);
 
     Task<FosterCodePreviewResponse> PreviewFosterChildReconfirm(Guid fosterChildId, FosterChildReconfirmRequest request);
 
     Task<FosterChildResponse> ReconfirmFosterChild(Guid fosterChildId, FosterChildReconfirmRequest request);
+
 
 }
