@@ -4,7 +4,7 @@
             "type": "coreclr",
             "request": "launch",
             "name": "Launch CheckChildcareEligibility.Admin",
-            "program": "${workspaceFolder}/CheckChildcareEligibility.Admin/bin/Debug/net8.0/CheckChildcareEligibility.Admin.dll",
+            "program": "${workspaceFolder}/CheckChildcareEligibility.Admin/bin/Debug/net10.0/CheckChildcareEligibility.Admin.dll",
             "args": [],
             "cwd": "${workspaceFolder}/CheckChildcareEligibility.Admin",
             "stopAtEntry": false,
