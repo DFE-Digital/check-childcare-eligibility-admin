@@ -18,7 +18,6 @@ var builder = WebApplication.CreateBuilder(args);
 CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("en-GB");
 CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-GB");
 
-builder.Services.AddApplicationInsightsTelemetry();
 if (Environment.GetEnvironmentVariable("CHILDCARE_ADMIN_KEY_VAULT_NAME") != null)
 {
     var keyVaultName = Environment.GetEnvironmentVariable("CHILDCARE_ADMIN_KEY_VAULT_NAME");
@@ -33,6 +32,16 @@ if (Environment.GetEnvironmentVariable("CHILDCARE_ADMIN_KEY_VAULT_NAME") != null
         }
     );
 }
+
+var hasApplicationInsightsConnectionString =
+    !string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]) ||
+    !string.IsNullOrWhiteSpace(builder.Configuration["ApplicationInsights:ConnectionString"]);
+
+if (!builder.Environment.IsDevelopment() || hasApplicationInsightsConnectionString)
+{
+    builder.Services.AddApplicationInsightsTelemetry();
+}
+
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.Limits.MaxRequestBodySize = 104_857_600; // 100 MB
