@@ -64,12 +64,11 @@
                     </div>
 
                     <div class="govuk-form-group">
-                        <fieldset class="govuk-fieldset">
-                            <h1 id="dob-heading" class="govuk-label-wrapper">
-                                <span class="govuk-label govuk-label--m">
-                                    Date of birth
-                                </span>
-                            </h1>
+                        <fieldset class="govuk-fieldset" role="group"
+                                  aria-describedby="dob-hint@(string.IsNullOrEmpty(TempData["DateError"]?.ToString()) ? "" : " dob-error")">
+                            <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+                                Date of birth
+                            </legend>
 
                             <div id="dob-hint" class="govuk-hint">
                                 For example, 27 3 1980
@@ -77,14 +76,13 @@
 
                             @if (!string.IsNullOrEmpty(TempData["DateError"]?.ToString())) //Hide whitespace if no error
                             {
-                                <p class="govuk-error-message">
+                                <p id="dob-error" class="govuk-error-message">
                                     <span asp-validation-for="PartnerDateOfBirth.Day">@Html.Raw(TempData["DateError"])</span>
                                 </p>
                             }
 
                             <span id="dob-hint-day" class="govuk-visually-hidden">For example 27</span>
-                            <div class="govuk-date-input" id="PartnerDateOfBirth" role="group"
-                                 aria-labelledby="dob-heading" aria-describedby="dob-hint dob-error">
+                            <div class="govuk-date-input"                             id="PartnerDateOfBirth">
 
                                 <div class="govuk-date-input__item">
                                     <div class="govuk-form-group">
