@@ -327,7 +327,7 @@ describe("Single check Working Families response views", () => {
         "Date will appear here when the code can be used",
         "Reconfirm between",
         undefined,
-        ["Not due yet"],
+        ["Not due yet","Due now"],
         childTooYoungDateOfBirth,
       );
       assertValidityStartsBeforeChildIsNineMonthsOld(childTooYoungDateOfBirth);
