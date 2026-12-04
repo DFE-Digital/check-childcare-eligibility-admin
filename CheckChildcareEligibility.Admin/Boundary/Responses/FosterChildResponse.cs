@@ -1,6 +1,4 @@
-﻿using CheckChildcareEligibility.Admin.Domain.Enums.FosterFamilies;
-
-namespace CheckChildcareEligibility.Admin.Boundary.Responses
+﻿namespace CheckChildcareEligibility.Admin.Boundary.Responses
 {
     public class FosterChildResponse
     {
@@ -23,7 +21,7 @@ namespace CheckChildcareEligibility.Admin.Boundary.Responses
         public bool ChildTooYoung { get; set; }
 
         public bool ChildTooOld { get; set; }
-        public FosterChildRecordStatus Status { get; set; } = FosterChildRecordStatus.Active;
+        public string Status { get; set; }
 
         // Child
         public Guid FosterChildId { get; set; }

@@ -12,12 +12,11 @@ namespace CheckChildcareEligibility.Admin.ViewModels
         public string? Keyword { get; set; }
         public IEnumerable<BulkCheckStatus>? Status { get; set; }
         public string? DateFrom { get; set; }
-        public FosterFamilyFilters FosterFamilyFilters { get; set; } = new();
+        public FosterFamilyFilters? FosterFamilyFilters { get;set;}
 
     }
-    public class FosterFamilyFilters
-    {
-       public string NinoFilter { get; set; } = string.Empty;
-       public string ChildRecordStatusFilter { get; set; } = string.Empty;
+    public class FosterFamilyFilters { 
+       public string NinoFilter { get; set; }
+       public string ChildRecordStatusFilter { get; set; }
     }
 }

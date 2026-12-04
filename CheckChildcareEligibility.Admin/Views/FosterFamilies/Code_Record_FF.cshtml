@@ -7,14 +7,8 @@
     ViewData["Title"] = "Eligibility code for " + Model.Response.ChildFirstName + " " + Model.Response.ChildLastName;
     var errorMessage = TempData["ErrorMessage"] as string;
     string[] reconfirmationStatus = Model.ReconfirmStatus;
-    FosterChildRecordStatus codeStatus = Model.Response.Status;
+    string codeStatus = Model.Response.Status;
     string action = Model.Action.ToString();
-    string confirmationAction = Model.Action switch
-    {
-        UpdateCodeStatusAction.Archive => "Archive_Code_Confirmation_FF",
-        UpdateCodeStatusAction.Restore => "Restore_Code_Confirmation_FF",
-        _ => throw new InvalidOperationException($"Unsupported code status action: {Model.Action}.")
-    };
     Dictionary<UpdateCodeStatusAction, string> actionClass = new()
     {
      { UpdateCodeStatusAction.Archive ,"govuk-button govuk-button--secondary" },
@@ -51,19 +45,19 @@
             }
             <h1 class="govuk-heading-l">@ViewData["Title"]</h1>
 
-            @if (Model.Response.Status == FosterChildRecordStatus.Archived)
+            @if (Model.Response.Status == FosterFamiliesConstants.Status.Archived)
             {
                 <p class="govuk-caption-l govuk-!-margin-bottom-6">@FosterFamiliesConstants.Status.Archived</p>
             }
             @if (DateTime.UtcNow.Date >= Model.CodeProperties.ReconfirmationProperties.StartDate &&
-            !Model.CodeProperties.ChildTooOld && codeStatus == FosterChildRecordStatus.Active)
+            !Model.CodeProperties.ChildTooOld && codeStatus == FosterFamiliesConstants.Status.Active)
             {
                 <a href="@Url.ActionLink("Enter_Reconfirm_Date_FF", "FosterFamilies", new { Model.Response.FosterChildId })"
                    role="button" draggable="false" class="govuk-button" data-module="govuk-button">
                     Reconfirm eligibility code
                 </a>
             }
-            <a href="@Url.ActionLink(confirmationAction, "FosterFamilies", new { Model.Response.FosterChildId })"
+            <a href="@Url.ActionLink($"{action}_Code_FF", "FosterFamilies", new { Model.Response.FosterChildId, Model.Response.ChildFirstName, Model.Response.ChildLastName })"
                role="button" draggable="false" class="@actionClass[Model.Action]" data-module="govuk-button">
                 @action code
             </a>
@@ -140,7 +134,7 @@
                     <h2 class="govuk-summary-card__title">
                         Child
                     </h2>
-                    @if (codeStatus == FosterChildRecordStatus.Active)
+                    @if (codeStatus != FosterFamiliesConstants.Status.Archived)
                     {
                         <ul class="govuk-summary-card__actions">
                             <li class="govuk-summary-card__action">

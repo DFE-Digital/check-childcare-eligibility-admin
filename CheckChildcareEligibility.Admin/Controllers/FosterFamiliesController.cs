@@ -102,14 +102,9 @@ namespace CheckChildcareEligibility.Admin.Controllers
         }
 
         [HttpGet("Search")]
-        public async Task<IActionResult> Search_Records_FF(string childRecordStatusFilter,int pageNumber = 1, string ninoFilter = "")
+        public async Task<IActionResult> Search_Records_FF(int pageNumber = 1, string ninoFilter = "", string childRecordStatusFilter = FosterFamiliesConstants.Status.Active)
         {
-            if (!TryParseFosterChildRecordStatus(childRecordStatusFilter, out var statusFilter))
-            {
-                return BadRequest();
-            }
-
-            var fosterFamiliesSearchRequest = new FosterFamiliesSearchRequest(pageNumber, 10, ninoFilter, statusFilter);
+            var fosterFamiliesSearchRequest = new FosterFamiliesSearchRequest(pageNumber, 10, ninoFilter, childRecordStatusFilter);
             var response = await _searchFosterFamiliesRecordsUseCase.Execute(fosterFamiliesSearchRequest);
             SearchFosterFamiliesRecordsViewModel vm = new()
             {
@@ -117,28 +112,10 @@ namespace CheckChildcareEligibility.Admin.Controllers
                 PageSize = response.PageSize,
                 TotalNumberOfRecords = response.TotalNumberOfRecords,
                 Data = response.Data,
-                ChildRecordStatusFilter = statusFilter.ToString(),
+                ChildRecordStatusFilter = childRecordStatusFilter,
             };
-            if (statusFilter == FosterChildRecordStatus.Archived) { return View("Search_Records_Archived_FF", vm); }
+            if (childRecordStatusFilter == FosterFamiliesConstants.Status.Archived) { return View("Search_Records_Archived_FF", vm); }
             return View(vm);
-        }
-
-        private static bool TryParseFosterChildRecordStatus(string? value, out FosterChildRecordStatus status)
-        {
-            if (string.Equals(value, FosterChildRecordStatus.Active.ToString(), StringComparison.OrdinalIgnoreCase))
-            {
-                status = FosterChildRecordStatus.Active;
-                return true;
-            }
-
-            if (string.Equals(value, FosterChildRecordStatus.Archived.ToString(), StringComparison.OrdinalIgnoreCase))
-            {
-                status = FosterChildRecordStatus.Archived;
-                return true;
-            }
-
-            status = default;
-            return false;
         }
 
         [HttpGet("EnterCarer/{contextId?}")]
@@ -605,7 +582,7 @@ namespace CheckChildcareEligibility.Admin.Controllers
             // Load foster child record to ensure it exists and we have access
             var request = await _getFosterChildUseCase.Execute(fosterChildId);
             // Redirect to a notFound page if child/code record is archived
-            if (request.Status == FosterChildRecordStatus.Archived) return NotFound();
+            if (request.Status == FosterFamiliesConstants.Status.Archived) return NotFound();
             // Clear session to restart journey if required
             DetectJourneyRestartAndClearSession(fosterChildId.ToString(), "FosterChildDetails", "UpdateChild");
 
@@ -1051,7 +1028,7 @@ namespace CheckChildcareEligibility.Admin.Controllers
             // Get child record to ensure it exists before displaying the reconfirmation form
             var childResponse = await _getFosterChildUseCase.Execute(fosterChildId, false);
             // Redirect to a notFound page if child/code record is archived
-            if (childResponse.Status == FosterChildRecordStatus.Archived) return NotFound();
+            if (childResponse.Status == FosterFamiliesConstants.Status.Archived) return NotFound();
             // Generate code properties for the child response
             var codeProperties = new EligibilityCodeProperties(childResponse);
 
@@ -1072,24 +1049,17 @@ namespace CheckChildcareEligibility.Admin.Controllers
             return View("Enter_Reconfirm_Date_Details_FF", fosterCodeReconfirmDateViewModel);
         }
         [HttpGet("ArchiveCode/{fosterChildId}")]
-        public async Task<IActionResult> Archive_Code_Confirmation_FF(Guid fosterChildId)
-        {
-            return await CodeStatusConfirmation(fosterChildId, UpdateCodeStatusAction.Archive);
+        public async Task<IActionResult> Archive_Code_FF(Guid fosterChildId , string childFirstName, string childLastName) {
+
+            FosterCodeUpdateStatusViewModel viewModel = new FosterCodeUpdateStatusViewModel(fosterChildId, childFirstName, childLastName, UpdateCodeStatusAction.Archive);
+
+            return View("UpdateStatus_Code_FF", viewModel);
         }
         [HttpGet("RestoreCode/{fosterChildId}")]
-        public async Task<IActionResult> Restore_Code_Confirmation_FF(Guid fosterChildId)
+        public async Task<IActionResult> Restore_Code_FF(Guid fosterChildId, string childFirstName, string childLastName)
         {
-            return await CodeStatusConfirmation(fosterChildId, UpdateCodeStatusAction.Restore);
-        }
 
-        private async Task<IActionResult> CodeStatusConfirmation(Guid fosterChildId, UpdateCodeStatusAction action)
-        {
-            var child = await _getFosterChildUseCase.Execute(fosterChildId, true);
-            var viewModel = new FosterCodeUpdateStatusViewModel(
-                fosterChildId,
-                child.ChildFirstName,
-                child.ChildLastName,
-                action);
+            FosterCodeUpdateStatusViewModel viewModel = new FosterCodeUpdateStatusViewModel(fosterChildId,childFirstName,childLastName, UpdateCodeStatusAction.Restore);
             return View("UpdateStatus_Code_FF", viewModel);
         }
 
