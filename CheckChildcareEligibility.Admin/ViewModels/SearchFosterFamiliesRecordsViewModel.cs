@@ -10,10 +10,12 @@ namespace CheckChildcareEligibility.Admin.ViewModels
 
         public int TotalNumberOfRecords { get; set; }
 
+        public string ChildRecordStatusFilter { get; set; }
         public IEnumerable<FosterFamiliesSearchItemResponse> Data { get; set; }
             = [];
     }
 
+    [Obsolete]
     public class SearchFosterFamiliesRecords2ViewModel
     {
         public SearchFosterFamiliesRecords2ViewModel()

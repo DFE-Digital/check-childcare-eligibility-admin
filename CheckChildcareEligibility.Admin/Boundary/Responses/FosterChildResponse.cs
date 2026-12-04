@@ -21,6 +21,7 @@
         public bool ChildTooYoung { get; set; }
 
         public bool ChildTooOld { get; set; }
+        public string Status { get; set; }
 
         // Child
         public Guid FosterChildId { get; set; }

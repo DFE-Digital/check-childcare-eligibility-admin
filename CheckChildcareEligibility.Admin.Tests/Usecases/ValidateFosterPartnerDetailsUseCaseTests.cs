@@ -42,7 +42,7 @@ public class ValidateFosterPartnerDetailsUseCaseTests
         var modelState = new ModelStateDictionary();
 
         _gatewayMock
-            .Setup(x => x.GetFosterFamiliesSearchRecords(1, 2, "AB123456C"))
+            .Setup(x => x.GetFosterFamiliesSearchRecords(1, 2, "", "AB123456C"))
             .ReturnsAsync(new FosterFamiliesSearchResponse
             {
                 Data =
@@ -76,7 +76,7 @@ public class ValidateFosterPartnerDetailsUseCaseTests
         var modelState = new ModelStateDictionary();
 
         _gatewayMock
-            .Setup(x => x.GetFosterFamiliesSearchRecords(1, 2, "AB123456C"))
+            .Setup(x => x.GetFosterFamiliesSearchRecords(1, 2,"", "AB123456C"))
             .ReturnsAsync(new FosterFamiliesSearchResponse { Data = [] });
 
         var result = await _sut.Execute(request, modelState);
@@ -103,7 +103,7 @@ public class ValidateFosterPartnerDetailsUseCaseTests
         var modelState = new ModelStateDictionary();
 
         _gatewayMock
-            .Setup(x => x.GetFosterFamiliesSearchRecords(1, 2, "AB123456C"))
+            .Setup(x => x.GetFosterFamiliesSearchRecords(1, 2,"", "AB123456C"))
             .ReturnsAsync(new FosterFamiliesSearchResponse
             {
                 Data = [new FosterFamiliesSearchItemResponse { FosterCarerId = currentCarerId }]
@@ -128,7 +128,7 @@ public class ValidateFosterPartnerDetailsUseCaseTests
         result.IsValid.Should().BeFalse();
         result.Errors.Should().ContainKey("PartnerFirstName");
         _gatewayMock.Verify(
-            x => x.GetFosterFamiliesSearchRecords(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()),
+            x => x.GetFosterFamiliesSearchRecords(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>()),
             Times.Never);
     }
 
@@ -150,7 +150,7 @@ public class ValidateFosterPartnerDetailsUseCaseTests
         result.IsValid.Should().BeFalse();
         result.Errors.Should().ContainKey("PartnerFirstName");
         _gatewayMock.Verify(
-            x => x.GetFosterFamiliesSearchRecords(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()),
+            x => x.GetFosterFamiliesSearchRecords(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>()),
             Times.Never);
     }
 }

@@ -2,8 +2,11 @@ using System.Security.Claims;
 using CheckChildcareEligibility.Admin.Boundary.Requests;
 using CheckChildcareEligibility.Admin.Boundary.Responses;
 using CheckChildcareEligibility.Admin.Controllers;
+using CheckChildcareEligibility.Admin.Domain.Constants;
 using CheckChildcareEligibility.Admin.Domain.DfeSignIn;
+using CheckChildcareEligibility.Admin.Domain.Enums.FosterFamilies;
 using CheckChildcareEligibility.Admin.Domain.Enums.WorkingFamilies;
+using CheckChildcareEligibility.Admin.Gateways.Interfaces;
 using CheckChildcareEligibility.Admin.Infrastructure;
 using CheckChildcareEligibility.Admin.Services;
 using CheckChildcareEligibility.Admin.Usecases;
@@ -40,6 +43,7 @@ public class FosterFamiliesControllerTests : TestBase
     private Mock<IReconfirmFosterCodeUseCase> _reconfirmCode = null!;
     private Mock<IUpdateFosterChildUseCase> _updateChild = null!;
     private Mock<IDfeSignInApiService> _dfeSignIn = null!;
+    private Mock<IFosterFamiliesGateway> _fosterFamiliesGateway = null!;
     private FosterFamiliesController _sut = null!;
 
     [SetUp]
@@ -65,6 +69,7 @@ public class FosterFamiliesControllerTests : TestBase
         _reconfirmCode = new Mock<IReconfirmFosterCodeUseCase>();
         _updateChild = new Mock<IUpdateFosterChildUseCase>();
         _dfeSignIn = new Mock<IDfeSignInApiService>();
+        _fosterFamiliesGateway = new Mock<IFosterFamiliesGateway>();
         _sut = new FosterFamiliesController(
             _sessionContextService.Object,
             _searchRecords.Object,
@@ -86,6 +91,7 @@ public class FosterFamiliesControllerTests : TestBase
             _reconfirmCode.Object,
             _updateChild.Object,
             _dfeSignIn.Object,
+            _fosterFamiliesGateway.Object,
             _configMock.Object)
         {
             ControllerContext = new ControllerContext
@@ -100,6 +106,68 @@ public class FosterFamiliesControllerTests : TestBase
     public void TearDown()
     {
         _sut.Dispose();
+    }
+
+    [Test]
+    public async Task ArchiveCodeGet_ReturnsArchiveConfirmationViewModel()
+    {
+        var childId = Guid.NewGuid();
+
+        var result = await _sut.Archive_Code_FF(childId, "Sam", "Smith");
+
+        var view = result.Should().BeOfType<ViewResult>().Subject;
+        view.ViewName.Should().Be("UpdateStatus_Code_FF");
+        var model = view.Model.Should().BeOfType<FosterCodeUpdateStatusViewModel>().Subject;
+        model.FosterChildId.Should().Be(childId);
+        model.ChildFirstName.Should().Be("Sam");
+        model.ChildLastName.Should().Be("Smith");
+        model.Action.Should().Be(UpdateCodeStatusAction.Archive);
+        model.Status.Should().Be("Archived");
+    }
+
+    [Test]
+    public async Task RestoreCodeGet_ReturnsRestoreConfirmationViewModel()
+    {
+        var childId = Guid.NewGuid();
+
+        var result = await _sut.Restore_Code_FF(childId, "Sam", "Smith");
+
+        var view = result.Should().BeOfType<ViewResult>().Subject;
+        view.ViewName.Should().Be("UpdateStatus_Code_FF");
+        var model = view.Model.Should().BeOfType<FosterCodeUpdateStatusViewModel>().Subject;
+        model.FosterChildId.Should().Be(childId);
+        model.ChildFirstName.Should().Be("Sam");
+        model.ChildLastName.Should().Be("Smith");
+        model.Action.Should().Be(UpdateCodeStatusAction.Restore);
+        model.Status.Should().Be("Active");
+    }
+
+    [Test]
+    public async Task ArchiveCodePost_ArchivesChildAndRedirectsToCodeRecord()
+    {
+        var childId = Guid.NewGuid();
+
+        var result = await _sut.Archive_Code_FF(childId);
+
+        var redirect = result.Should().BeOfType<RedirectToActionResult>().Subject;
+        redirect.ActionName.Should().Be("Code_Record_FF");
+        redirect.RouteValues!["fosterChildId"].Should().Be(childId);
+        redirect.RouteValues["Confirmation"].Should().Be("Eligibility code archived");
+        _fosterFamiliesGateway.Verify(x => x.ArchiveFosterChild(childId), Times.Once);
+    }
+
+    [Test]
+    public async Task RestoreCodePost_RestoresChildAndRedirectsToCodeRecord()
+    {
+        var childId = Guid.NewGuid();
+
+        var result = await _sut.Restore_Code_FF(childId);
+
+        var redirect = result.Should().BeOfType<RedirectToActionResult>().Subject;
+        redirect.ActionName.Should().Be("Code_Record_FF");
+        redirect.RouteValues!["fosterChildId"].Should().Be(childId);
+        redirect.RouteValues["Confirmation"].Should().Be("Eligibility code restored");
+        _fosterFamiliesGateway.Verify(x => x.RestoreFosterChild(childId), Times.Once);
     }
 
     [Test]
@@ -129,6 +197,31 @@ public class FosterFamiliesControllerTests : TestBase
         model.Data.Should().BeSameAs(records);
         _searchRecords.Verify(x => x.Execute(It.Is<FosterFamiliesSearchRequest>(r =>
             r.PageNumber == 3 && r.PageSize == 10 && r.NINOFilter == "AB123456C")), Times.Once);
+    }
+
+    [Test]
+    public async Task Search_WhenArchivedStatusRequested_ReturnsArchivedViewAndPassesStatusFilter()
+    {
+        _searchRecords
+            .Setup(x => x.Execute(It.IsAny<FosterFamiliesSearchRequest>()))
+            .ReturnsAsync(new FosterFamiliesSearchResponse
+            {
+                PageNumber = 1,
+                PageSize = 10,
+                TotalNumberOfRecords = 0,
+                Data = []
+            });
+
+        var result = await _sut.Search_Records_FF(1, "", FosterFamiliesConstants.Status.Archived);
+
+        var view = result.Should().BeOfType<ViewResult>().Subject;
+        view.ViewName.Should().Be("Search_Records_Archived_FF");
+        var model = view.Model.Should().BeOfType<SearchFosterFamiliesRecordsViewModel>().Subject;
+        model.ChildRecordStatusFilter.Should().Be(FosterFamiliesConstants.Status.Archived);
+        _searchRecords.Verify(x => x.Execute(It.Is<FosterFamiliesSearchRequest>(request =>
+            request.PageNumber == 1 &&
+            request.PageSize == 10 &&
+            request.ChildRecordStatusFilter == FosterFamiliesConstants.Status.Archived)), Times.Once);
     }
 
     [Test]

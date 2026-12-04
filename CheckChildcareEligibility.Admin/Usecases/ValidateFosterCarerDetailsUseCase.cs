@@ -67,7 +67,7 @@ public class ValidateFosterCarerDetailsUseCase : IValidateFosterCarerDetailsUseC
         if (modelState.IsValid)
         {
             // Find matching foster carer records by NINO
-            var matches = await _gateway.GetFosterFamiliesSearchRecords(1, 2, viewModel.CarerNationalInsuranceNumber);
+            var matches = await _gateway.GetFosterFamiliesSearchRecords(1, 2, "", viewModel.CarerNationalInsuranceNumber);
 
             // Ignore the current FosterCarer record if this is an edit operation
             var conflicts = matches.Data.Where(x => x.FosterCarerId != viewModel.FosterCarerId);

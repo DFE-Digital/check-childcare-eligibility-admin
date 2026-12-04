@@ -132,7 +132,7 @@ function assertResponseDetails(
   gped: string | undefined,
   reconfirmationLabel: string,
   reconfirmationDetails: string | undefined,
-  reconfirmationStatus: string | undefined,
+  reconfirmationStatus: string[] | undefined,
   dateOfBirth = childDateOfBirth,
   dvsdApplied = false,
 ): void {
@@ -195,11 +195,11 @@ function assertResponseDetails(
         });
       cy.contains(".govuk-summary-list__key", "Reconfirmation status")
         .siblings(".govuk-summary-list__value")
-        .invoke("text")
-        .then((text) => {
-          const value = text.trim();
+        .find(".govuk-tag")
+        .should("be.visible")
+        .then(($tag) => {
           if (reconfirmationStatus !== undefined) {
-            expect(value).to.equal(reconfirmationStatus);
+            expect(reconfirmationStatus).to.include($tag.text().trim());
           }
         });
     });
@@ -258,7 +258,7 @@ describe("Single check Working Families response views", () => {
       "Date will appear here when the code can be used",  
       "Reconfirm between",
       undefined,
-      "Not due yet",
+      ["Not due yet"],
     );
   });
 
@@ -277,7 +277,7 @@ describe("Single check Working Families response views", () => {
       undefined,
       "Reconfirm between",
       undefined,
-      undefined,
+      ["Not due yet", "Due now"],
     );
   });
 
@@ -299,7 +299,7 @@ describe("Single check Working Families response views", () => {
       undefined,
       "Reconfirm between",
       undefined,
-      "Not due yet",
+      ["Not due yet", "Due now"],
       childDateOfBirth,
       true,
     );
@@ -327,7 +327,7 @@ describe("Single check Working Families response views", () => {
         "Date will appear here when the code can be used",
         "Reconfirm between",
         undefined,
-        "Not due yet",
+        ["Not due yet","Due now"],
         childTooYoungDateOfBirth,
       );
       assertValidityStartsBeforeChildIsNineMonthsOld(childTooYoungDateOfBirth);
@@ -350,7 +350,7 @@ describe("Single check Working Families response views", () => {
       "Not applicable",
       "Reconfirm between",
       "Not applicable",
-      "Child too old",
+      ["Child too old"],
       childTooOldDateOfBirth,
     );
     cy.contains(".govuk-summary-list__key", "Reconfirm between")
@@ -373,7 +373,7 @@ describe("Single check Working Families response views", () => {
       undefined,
       "Reconfirm between",
       undefined,
-      "Not due yet",
+      ["Not due yet"],
     );
   });
 
@@ -396,7 +396,7 @@ describe("Single check Working Families response views", () => {
       undefined,
       "Reconfirm between",
       undefined,
-      "Overdue",
+      ["Overdue"],
     );
   });
 
@@ -421,7 +421,7 @@ describe("Single check Working Families response views", () => {
       undefined,
       "Apply for a new code by",
       undefined,
-      "Not applicable",
+      ["Not applicable"],
     );
   });
 
@@ -440,7 +440,7 @@ describe("Single check Working Families response views", () => {
       undefined,
       "Reconfirm between",
       undefined,
-      "Overdue",
+      ["Overdue"],
     );
   });
 
@@ -464,7 +464,7 @@ describe("Single check Working Families response views", () => {
       undefined,
       "Apply for a new code by",
       undefined,
-      "Not applicable",
+      ["Not applicable"],
     );
   });
 
@@ -488,7 +488,7 @@ describe("Single check Working Families response views", () => {
       undefined,
       "Reconfirm between",
       undefined,
-      "Not due yet",
+      ["Not due yet", "Due now"],
     );
   });
 
@@ -509,7 +509,7 @@ describe("Single check Working Families response views", () => {
       undefined,
       "Reconfirm between",
       undefined,
-      "Due now",
+      ["Due now"],
     );
   });
 });

@@ -1,5 +1,8 @@
-﻿using CheckChildcareEligibility.Admin.Boundary.Requests;
+﻿using Azure.Core;
+using CheckChildcareEligibility.Admin.Boundary.Requests;
 using CheckChildcareEligibility.Admin.Domain.Constants;
+using CheckChildcareEligibility.Admin.Domain.Enums.FosterFamilies;
+using CheckChildcareEligibility.Admin.Gateways.Interfaces;
 using CheckChildcareEligibility.Admin.Infrastructure;
 using CheckChildcareEligibility.Admin.Models;
 using CheckChildcareEligibility.Admin.Services;
@@ -35,6 +38,7 @@ namespace CheckChildcareEligibility.Admin.Controllers
         private readonly IPreviewFosterCodeReconfirmUseCase _previewFosterCodeReconfirmUseCase;
         private readonly IReconfirmFosterCodeUseCase _reconfirmFosterCodeUseCase;
         private readonly IUpdateFosterChildUseCase _updateFosterChildUseCase;
+        private readonly IFosterFamiliesGateway _fosterFamiliesGateway;
 
         public FosterFamiliesController(
             ISessionContextService sessionContextService,
@@ -57,7 +61,8 @@ namespace CheckChildcareEligibility.Admin.Controllers
             IReconfirmFosterCodeUseCase reconfirmFosterCodeUseCase,
             IUpdateFosterChildUseCase updateFosterChildUseCase,
             IDfeSignInApiService dfeSignInApiService,
-            IConfiguration configuration) : base(dfeSignInApiService, configuration)
+            IFosterFamiliesGateway fosterFamiliesGateway,
+        IConfiguration configuration) : base(dfeSignInApiService, configuration)
         {
             _sessionContextService = sessionContextService;
             _searchFosterFamiliesRecordsUseCase = searchFosterFamiliesRecordsUseCase;
@@ -78,6 +83,8 @@ namespace CheckChildcareEligibility.Admin.Controllers
             _previewFosterCodeReconfirmUseCase = previewFosterCodeReconfirmUseCase;
             _reconfirmFosterCodeUseCase = reconfirmFosterCodeUseCase;
             _updateFosterChildUseCase = updateFosterChildUseCase;
+            _fosterFamiliesGateway = fosterFamiliesGateway;
+
         }
 
         private void DetectJourneyRestartAndClearSession(string sessionId, string sessionKey, string journeyName)
@@ -95,18 +102,19 @@ namespace CheckChildcareEligibility.Admin.Controllers
         }
 
         [HttpGet("Search")]
-        public async Task<IActionResult> Search_Records_FF(int pageNumber = 1, string ninoFilter = "")
+        public async Task<IActionResult> Search_Records_FF(int pageNumber = 1, string ninoFilter = "", string childRecordStatusFilter = FosterFamiliesConstants.Status.Active)
         {
-            var fosterFamiliesSearchRequest = new FosterFamiliesSearchRequest(pageNumber, 10, ninoFilter);
+            var fosterFamiliesSearchRequest = new FosterFamiliesSearchRequest(pageNumber, 10, ninoFilter, childRecordStatusFilter);
             var response = await _searchFosterFamiliesRecordsUseCase.Execute(fosterFamiliesSearchRequest);
             SearchFosterFamiliesRecordsViewModel vm = new()
             {
                 PageNumber = response.PageNumber,
                 PageSize = response.PageSize,
                 TotalNumberOfRecords = response.TotalNumberOfRecords,
-                Data = response.Data
+                Data = response.Data,
+                ChildRecordStatusFilter = childRecordStatusFilter,
             };
-
+            if (childRecordStatusFilter == FosterFamiliesConstants.Status.Archived) { return View("Search_Records_Archived_FF", vm); }
             return View(vm);
         }
 
@@ -573,7 +581,8 @@ namespace CheckChildcareEligibility.Admin.Controllers
         {
             // Load foster child record to ensure it exists and we have access
             var request = await _getFosterChildUseCase.Execute(fosterChildId);
-
+            // Redirect to a notFound page if child/code record is archived
+            if (request.Status == FosterFamiliesConstants.Status.Archived) return NotFound();
             // Clear session to restart journey if required
             DetectJourneyRestartAndClearSession(fosterChildId.ToString(), "FosterChildDetails", "UpdateChild");
 
@@ -1018,7 +1027,8 @@ namespace CheckChildcareEligibility.Admin.Controllers
         {
             // Get child record to ensure it exists before displaying the reconfirmation form
             var childResponse = await _getFosterChildUseCase.Execute(fosterChildId, false);
-
+            // Redirect to a notFound page if child/code record is archived
+            if (childResponse.Status == FosterFamiliesConstants.Status.Archived) return NotFound();
             // Generate code properties for the child response
             var codeProperties = new EligibilityCodeProperties(childResponse);
 
@@ -1037,6 +1047,34 @@ namespace CheckChildcareEligibility.Admin.Controllers
                 fosterCodeReconfirmDateViewModel = new FosterCodeReconfirmDateViewModel { FosterChildId = fosterChildId };
             }
             return View("Enter_Reconfirm_Date_Details_FF", fosterCodeReconfirmDateViewModel);
+        }
+        [HttpGet("ArchiveCode/{fosterChildId}")]
+        public async Task<IActionResult> Archive_Code_FF(Guid fosterChildId , string childFirstName, string childLastName) {
+
+            FosterCodeUpdateStatusViewModel viewModel = new FosterCodeUpdateStatusViewModel(fosterChildId, childFirstName, childLastName, UpdateCodeStatusAction.Archive);
+
+            return View("UpdateStatus_Code_FF", viewModel);
+        }
+        [HttpGet("RestoreCode/{fosterChildId}")]
+        public async Task<IActionResult> Restore_Code_FF(Guid fosterChildId, string childFirstName, string childLastName)
+        {
+
+            FosterCodeUpdateStatusViewModel viewModel = new FosterCodeUpdateStatusViewModel(fosterChildId,childFirstName,childLastName, UpdateCodeStatusAction.Restore);
+            return View("UpdateStatus_Code_FF", viewModel);
+        }
+
+        [HttpPost("ArchiveCode")]
+        public async Task<IActionResult> Archive_Code_FF(Guid fosterChildId)
+        {
+            await _fosterFamiliesGateway.ArchiveFosterChild(fosterChildId);
+
+            return RedirectToAction("Code_Record_FF", new { fosterChildId, Confirmation = "Eligibility code archived" });       
+        }
+        [HttpPost("RestoreCode")]
+        public async Task<IActionResult> Restore_Code_FF(Guid fosterChildId)
+        {
+            await _fosterFamiliesGateway.RestoreFosterChild(fosterChildId);
+            return RedirectToAction("Code_Record_FF", new { fosterChildId, Confirmation = "Eligibility code restored" });
         }
 
         [HttpPost("EnterReconfirmDate")]
