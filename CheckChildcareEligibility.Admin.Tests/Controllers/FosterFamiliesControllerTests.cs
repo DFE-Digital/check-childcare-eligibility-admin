@@ -112,8 +112,14 @@ public class FosterFamiliesControllerTests : TestBase
     public async Task ArchiveCodeGet_ReturnsArchiveConfirmationViewModel()
     {
         var childId = Guid.NewGuid();
+        _getChild.Setup(x => x.Execute(childId, true)).ReturnsAsync(new FosterChildResponse
+        {
+            FosterChildId = childId,
+            ChildFirstName = "Sam",
+            ChildLastName = "Smith"
+        });
 
-        var result = await _sut.Archive_Code_FF(childId, "Sam", "Smith");
+        var result = await _sut.Archive_Code_Confirmation_FF(childId);
 
         var view = result.Should().BeOfType<ViewResult>().Subject;
         view.ViewName.Should().Be("UpdateStatus_Code_FF");
@@ -129,8 +135,14 @@ public class FosterFamiliesControllerTests : TestBase
     public async Task RestoreCodeGet_ReturnsRestoreConfirmationViewModel()
     {
         var childId = Guid.NewGuid();
+        _getChild.Setup(x => x.Execute(childId, true)).ReturnsAsync(new FosterChildResponse
+        {
+            FosterChildId = childId,
+            ChildFirstName = "Sam",
+            ChildLastName = "Smith"
+        });
 
-        var result = await _sut.Restore_Code_FF(childId, "Sam", "Smith");
+        var result = await _sut.Restore_Code_Confirmation_FF(childId);
 
         var view = result.Should().BeOfType<ViewResult>().Subject;
         view.ViewName.Should().Be("UpdateStatus_Code_FF");
@@ -187,7 +199,10 @@ public class FosterFamiliesControllerTests : TestBase
                 Data = records
             });
 
-        var result = await _sut.Search_Records_FF(3, "AB123456C");
+        var result = await _sut.Search_Records_FF(
+            FosterChildRecordStatus.Active.ToString(),
+            pageNumber: 3,
+            ninoFilter: "AB123456C");
 
         var view = result.Should().BeOfType<ViewResult>().Subject;
         var model = view.Model.Should().BeOfType<SearchFosterFamiliesRecordsViewModel>().Subject;
@@ -196,7 +211,19 @@ public class FosterFamiliesControllerTests : TestBase
         model.TotalNumberOfRecords.Should().Be(21);
         model.Data.Should().BeSameAs(records);
         _searchRecords.Verify(x => x.Execute(It.Is<FosterFamiliesSearchRequest>(r =>
-            r.PageNumber == 3 && r.PageSize == 10 && r.NINOFilter == "AB123456C")), Times.Once);
+            r.PageNumber == 3 &&
+            r.PageSize == 10 &&
+            r.NINOFilter == "AB123456C" &&
+            r.ChildRecordStatusFilter == FosterChildRecordStatus.Active)), Times.Once);
+    }
+
+    [Test]
+    public async Task Search_WhenUnsupportedStatusRequested_ReturnsBadRequestWithoutSearching()
+    {
+        var result = await _sut.Search_Records_FF("Deleted");
+
+        result.Should().BeOfType<BadRequestResult>();
+        _searchRecords.Verify(x => x.Execute(It.IsAny<FosterFamiliesSearchRequest>()), Times.Never);
     }
 
     [Test]
@@ -212,16 +239,16 @@ public class FosterFamiliesControllerTests : TestBase
                 Data = []
             });
 
-        var result = await _sut.Search_Records_FF(1, "", FosterFamiliesConstants.Status.Archived);
+        var result = await _sut.Search_Records_FF(FosterChildRecordStatus.Archived.ToString());
 
         var view = result.Should().BeOfType<ViewResult>().Subject;
         view.ViewName.Should().Be("Search_Records_Archived_FF");
         var model = view.Model.Should().BeOfType<SearchFosterFamiliesRecordsViewModel>().Subject;
-        model.ChildRecordStatusFilter.Should().Be(FosterFamiliesConstants.Status.Archived);
+        model.ChildRecordStatusFilter.Should().Be(FosterChildRecordStatus.Archived.ToString());
         _searchRecords.Verify(x => x.Execute(It.Is<FosterFamiliesSearchRequest>(request =>
             request.PageNumber == 1 &&
             request.PageSize == 10 &&
-            request.ChildRecordStatusFilter == FosterFamiliesConstants.Status.Archived)), Times.Once);
+            request.ChildRecordStatusFilter == FosterChildRecordStatus.Archived)), Times.Once);
     }
 
     [Test]
@@ -645,6 +672,19 @@ public class FosterFamiliesControllerTests : TestBase
     }
 
     [Test]
+    public async Task UpdateChildGet_WhenChildIsArchived_ReturnsNotFound()
+    {
+        var childId = Guid.NewGuid();
+        _getChild.Setup(x => x.Execute(childId, false))
+            .ReturnsAsync(new FosterChildResponse { FosterChildId = childId, Status = FosterChildRecordStatus.Archived });
+
+        var result = await _sut.Update_Child_Details_FF(childId);
+
+        result.Should().BeOfType<NotFoundResult>();
+        _loadChild.Verify(x => x.Execute(It.IsAny<FosterChildResponse>()), Times.Never);
+    }
+
+    [Test]
     public async Task RemovePartnerPost_UpdatesFamilyAndClearsCachedPartnerDetails()
     {
         var carerId = Guid.NewGuid();
@@ -721,6 +761,21 @@ public class FosterFamiliesControllerTests : TestBase
 
         result.Should().BeOfType<RedirectToActionResult>()
             .Which.ActionName.Should().Be("Code_Record_FF");
+        _sessionContextService.Verify(
+            x => x.GetSessionData<FosterCodeReconfirmDateViewModel>(It.IsAny<string>(), It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Test]
+    public async Task EnterReconfirmDateGet_WhenChildIsArchived_ReturnsNotFound()
+    {
+        var childId = Guid.NewGuid();
+        _getChild.Setup(x => x.Execute(childId, false))
+            .ReturnsAsync(new FosterChildResponse { FosterChildId = childId, Status = FosterChildRecordStatus.Archived });
+
+        var result = await _sut.Enter_Reconfirm_Date_FF(childId);
+
+        result.Should().BeOfType<NotFoundResult>();
         _sessionContextService.Verify(
             x => x.GetSessionData<FosterCodeReconfirmDateViewModel>(It.IsAny<string>(), It.IsAny<string>()),
             Times.Never);

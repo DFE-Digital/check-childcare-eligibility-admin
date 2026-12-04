@@ -13,8 +13,9 @@ public class FosterFamiliesCodeResponseViewModel
 
     public UpdateCodeStatusAction Action => Response.Status switch
     {
-        FosterFamiliesConstants.Status.Active => UpdateCodeStatusAction.Archive,
-        _ => UpdateCodeStatusAction.Restore
+        FosterChildRecordStatus.Active => UpdateCodeStatusAction.Archive,
+        FosterChildRecordStatus.Archived => UpdateCodeStatusAction.Restore,
+        _ => throw new InvalidOperationException($"Unsupported foster child status: {Response.Status}.")
     };
 
     public EligibilityCodeProperties CodeProperties { get; set; }

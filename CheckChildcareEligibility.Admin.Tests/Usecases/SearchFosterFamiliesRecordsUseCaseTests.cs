@@ -1,6 +1,6 @@
 using CheckChildcareEligibility.Admin.Boundary.Requests;
 using CheckChildcareEligibility.Admin.Boundary.Responses;
-using CheckChildcareEligibility.Admin.Domain.Constants;
+using CheckChildcareEligibility.Admin.Domain.Enums.FosterFamilies;
 using CheckChildcareEligibility.Admin.Gateways.Interfaces;
 using CheckChildcareEligibility.Admin.Usecases;
 using FluentAssertions;
@@ -44,7 +44,8 @@ public class SearchFosterFamiliesRecordsUseCaseTests
             }
         };
 
-        _gatewayMock.Setup(x => x.GetFosterFamiliesSearchRecords(1, 20, "","")).ReturnsAsync(expected);
+        _gatewayMock.Setup(x => x.GetFosterFamiliesSearchRecords(1, 20, FosterChildRecordStatus.Active.ToString(), ""))
+            .ReturnsAsync(expected);
 
         var result = await _sut.Execute(request);
 
@@ -54,16 +55,23 @@ public class SearchFosterFamiliesRecordsUseCaseTests
     [Test]
     public async Task Execute_PassesStatusAndNinoFiltersToGateway()
     {
-        var request = new FosterFamiliesSearchRequest(2, 10, "AB123456C", FosterFamiliesConstants.Status.Archived);
+        var request = new FosterFamiliesSearchRequest(2, 10, "AB123456C", FosterChildRecordStatus.Archived);
         _gatewayMock
-            .Setup(x => x.GetFosterFamiliesSearchRecords(2, 10, FosterFamiliesConstants.Status.Archived, "AB123456C"))
+            .Setup(x => x.GetFosterFamiliesSearchRecords(2, 10, FosterChildRecordStatus.Archived.ToString(), "AB123456C"))
             .ReturnsAsync(new FosterFamiliesSearchResponse());
 
         await _sut.Execute(request);
 
         _gatewayMock.Verify(
-            x => x.GetFosterFamiliesSearchRecords(2, 10, FosterFamiliesConstants.Status.Archived, "AB123456C"),
+            x => x.GetFosterFamiliesSearchRecords(2, 10, FosterChildRecordStatus.Archived.ToString(), "AB123456C"),
             Times.Once);
+    }
+
+    [Test]
+    public void Request_WhenStatusIsUndefined_ThrowsArgumentOutOfRangeException()
+    {
+        FluentActions.Invoking(() => new FosterFamiliesSearchRequest(1, 10, childRecordStatusFilter: (FosterChildRecordStatus)99))
+            .Should().Throw<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -71,7 +79,8 @@ public class SearchFosterFamiliesRecordsUseCaseTests
     {
         var request = new FosterFamiliesSearchRequest(1, 20);
 
-        _gatewayMock.Setup(x => x.GetFosterFamiliesSearchRecords(1, 20, "", "")).ReturnsAsync((FosterFamiliesSearchResponse)null!);
+        _gatewayMock.Setup(x => x.GetFosterFamiliesSearchRecords(1, 20, FosterChildRecordStatus.Active.ToString(), ""))
+            .ReturnsAsync((FosterFamiliesSearchResponse)null!);
 
         await FluentActions.Invoking(async () => await _sut.Execute(request))
             .Should().ThrowAsync<ApplicationException>()

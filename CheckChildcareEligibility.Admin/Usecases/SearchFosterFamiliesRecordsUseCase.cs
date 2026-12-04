@@ -27,7 +27,7 @@ namespace CheckChildcareEligibility.Admin.Usecases
             var response = await _fosterFamiliesGateway.GetFosterFamiliesSearchRecords(
                 request.PageNumber,
                 request.PageSize,
-                request.ChildRecordStatusFilter,
+                request.ChildRecordStatusFilter.ToString(),
                 request.NINOFilter);
 
             if (response == null)
