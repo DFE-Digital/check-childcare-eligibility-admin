@@ -1,8 +1,0 @@
-﻿@model CheckChildcareEligibility.Admin.ViewModels.FosterFamiliesCodeResponseViewModel
-@{
-    string action = Model.Action.ToString();
-}
-<a href="@Url.ActionLink($"{action}_Code_FF", "FosterFamilies", new { Model.Response.FosterChildId, Model.Response.ChildFirstName, Model.Response.ChildLastName })"
-   role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">
-    @action code
-</a>

@@ -58,12 +58,12 @@ public class FosterFamiliesGateway : BaseGateway, IFosterFamiliesGateway
         }
 
     }
-    public async Task<FosterFamiliesSearchResponse> GetFosterFamiliesSearchRecords(int pageNumber, int pageSize, string ninoFilter = "")
+    public async Task<FosterFamiliesSearchResponse> GetFosterFamiliesSearchRecords(int pageNumber, int pageSize, string childRecordStatusFilter, string ninoFilter = "")
     {
         var url = FosterFamiliesUrlsDict[FosterFamiliesUrls.FosterFamilySearch];
         try
         {
-            var response = await ApiDataGetAsynch($"{url}?pageNumber={pageNumber}&pageSize={pageSize}&ninoFilter={ninoFilter}", new FosterFamiliesSearchResponse());
+            var response = await ApiDataGetAsynch($"{url}?pageNumber={pageNumber}&pageSize={pageSize}&ninoFilter={ninoFilter}&status={childRecordStatusFilter}", new FosterFamiliesSearchResponse());
             return response;
         }
         catch (Exception ex)

@@ -102,18 +102,19 @@ namespace CheckChildcareEligibility.Admin.Controllers
         }
 
         [HttpGet("Search")]
-        public async Task<IActionResult> Search_Records_FF(int pageNumber = 1, string ninoFilter = "")
+        public async Task<IActionResult> Search_Records_FF(int pageNumber = 1, string ninoFilter = "", string childRecordStatusFilter = FosterFamiliesConstants.Status.Active)
         {
-            var fosterFamiliesSearchRequest = new FosterFamiliesSearchRequest(pageNumber, 10, ninoFilter);
+            var fosterFamiliesSearchRequest = new FosterFamiliesSearchRequest(pageNumber, 10, ninoFilter, childRecordStatusFilter);
             var response = await _searchFosterFamiliesRecordsUseCase.Execute(fosterFamiliesSearchRequest);
             SearchFosterFamiliesRecordsViewModel vm = new()
             {
                 PageNumber = response.PageNumber,
                 PageSize = response.PageSize,
                 TotalNumberOfRecords = response.TotalNumberOfRecords,
-                Data = response.Data
+                Data = response.Data,
+                ChildRecordStatusFilter = childRecordStatusFilter,
             };
-
+            if (childRecordStatusFilter == FosterFamiliesConstants.Status.Archived) { return View("Search_Records_Archived_FF", vm); }
             return View(vm);
         }
 
@@ -580,7 +581,8 @@ namespace CheckChildcareEligibility.Admin.Controllers
         {
             // Load foster child record to ensure it exists and we have access
             var request = await _getFosterChildUseCase.Execute(fosterChildId);
-
+            // Redirect to a notFound page if child/code record is archived
+            if (request.Status == FosterFamiliesConstants.Status.Archived) return NotFound();
             // Clear session to restart journey if required
             DetectJourneyRestartAndClearSession(fosterChildId.ToString(), "FosterChildDetails", "UpdateChild");
 
@@ -1025,7 +1027,8 @@ namespace CheckChildcareEligibility.Admin.Controllers
         {
             // Get child record to ensure it exists before displaying the reconfirmation form
             var childResponse = await _getFosterChildUseCase.Execute(fosterChildId, false);
-
+            // Redirect to a notFound page if child/code record is archived
+            if (childResponse.Status == FosterFamiliesConstants.Status.Archived) return NotFound();
             // Generate code properties for the child response
             var codeProperties = new EligibilityCodeProperties(childResponse);
 

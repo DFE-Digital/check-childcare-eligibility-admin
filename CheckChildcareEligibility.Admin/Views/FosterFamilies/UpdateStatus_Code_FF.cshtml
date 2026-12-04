@@ -15,20 +15,18 @@
 
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-full">
-            <h1 class="govuk-heading-l">@headingMessage</h1>
             <form asp-controller="FosterFamilies" asp-action="@controllerName" method="post">
                 @if (Model != null)
                 {
                     <input asp-for="FosterChildId" type="hidden" />
                 }
-                <div class="govuk-grid-row">
-                    <div class="govuk-grid-column-two-thirds">
-                        <p>@Model?.Message</p>
-                        <button type="submit" class="govuk-button" data-module="govuk-button">
-                             @action code 
-                        </button>
-                        <a class="govuk-button govuk-button--secondary" data-module="govuk-button" role="button" draggable="false" href="@Url.ActionLink("Code_Record_FF", "FosterFamilies", new { Model.FosterChildId })">Cancel</a>
-                    </div>
+                <h1 class="govuk-heading-l">@headingMessage</h1>
+                <p>@Model?.Message</p>
+                <div class="govuk-button-group">
+                    <button type="submit" class="govuk-button" data-module="govuk-button">
+                        @action code
+                    </button>
+                    <a class="govuk-button govuk-button--secondary" data-module="govuk-button" role="button" draggable="false" href="@Url.ActionLink("Code_Record_FF", "FosterFamilies", new { Model.FosterChildId })">Cancel</a>
                 </div>
             </form>
         </div>

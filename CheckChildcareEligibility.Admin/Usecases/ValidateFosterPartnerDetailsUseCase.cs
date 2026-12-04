@@ -61,7 +61,7 @@ public class ValidateFosterPartnerDetailsUseCase : IValidateFosterPartnerDetails
 
         if (modelState.IsValid)
         {
-            var matches = await _gateway.GetFosterFamiliesSearchRecords(1, 2, viewModel.PartnerNationalInsuranceNumber);
+            var matches = await _gateway.GetFosterFamiliesSearchRecords(1, 2, "", viewModel.PartnerNationalInsuranceNumber);
             var conflicts = matches.Data.Where(x => x.FosterCarerId != viewModel.FosterCarerId);
 
             if (conflicts.Any())
