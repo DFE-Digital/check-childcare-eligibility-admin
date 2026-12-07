@@ -1,4 +1,4 @@
-﻿namespace CheckChildcareEligibility.Admin.Domain.Enums
+﻿namespace CheckChildcareEligibility.Admin.Domain.Enums.FosterFamilies
 {
     public enum FosterFamiliesUrls
     {

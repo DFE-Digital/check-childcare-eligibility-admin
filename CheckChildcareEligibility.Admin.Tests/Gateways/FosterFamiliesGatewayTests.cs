@@ -1,6 +1,7 @@
 using System.Net;
 using CheckChildcareEligibility.Admin.Boundary.Requests;
 using CheckChildcareEligibility.Admin.Boundary.Responses;
+using CheckChildcareEligibility.Admin.Domain.Constants;
 using CheckChildcareEligibility.Admin.Gateways;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
@@ -59,11 +60,11 @@ public class FosterFamiliesGatewayTests
         HttpRequestMessage? capturedRequest = null;
         SetupResponse(HttpStatusCode.OK, expected, request => capturedRequest = request);
 
-        var result = await _sut.GetFosterFamiliesSearchRecords(2, 10, "AB123456C");
+        var result = await _sut.GetFosterFamiliesSearchRecords(2, 10, FosterFamiliesConstants.Status.Active, "AB123456C");
 
         result.Should().BeEquivalentTo(expected);
         capturedRequest!.Method.Should().Be(HttpMethod.Get);
-        capturedRequest.RequestUri!.PathAndQuery.Should().Be("/foster-family/search?pageNumber=2&pageSize=10&ninoFilter=AB123456C");
+        capturedRequest.RequestUri!.PathAndQuery.Should().Be("/foster-family/search?pageNumber=2&pageSize=10&ninoFilter=AB123456C&status=Active");
     }
 
     [Test]
@@ -71,7 +72,7 @@ public class FosterFamiliesGatewayTests
     {
         SetupException(new HttpRequestException("API error"));
 
-        var result = await _sut.GetFosterFamiliesSearchRecords(1, 10);
+        var result = await _sut.GetFosterFamiliesSearchRecords(1, 10, string.Empty);
 
         result.Should().BeNull();
     }
@@ -195,6 +196,30 @@ public class FosterFamiliesGatewayTests
         await _sut.UpdateFosterChild(childId, request);
 
         await AssertRequestAsync(capturedRequest!, HttpMethod.Patch, $"/foster-family/child/{childId}", request);
+    }
+
+    [Test]
+    public async Task ArchiveFosterChild_WhenApiReturnsSuccess_PatchesArchiveEndpoint()
+    {
+        var childId = Guid.NewGuid();
+        HttpRequestMessage? capturedRequest = null;
+        SetupResponse(HttpStatusCode.OK, new { }, requestMessage => capturedRequest = requestMessage);
+
+        await _sut.ArchiveFosterChild(childId);
+
+        await AssertRequestAsync(capturedRequest!, HttpMethod.Patch, $"/foster-family/child/{childId}/archive", new { });
+    }
+
+    [Test]
+    public async Task RestoreFosterChild_WhenApiReturnsSuccess_PatchesRestoreEndpoint()
+    {
+        var childId = Guid.NewGuid();
+        HttpRequestMessage? capturedRequest = null;
+        SetupResponse(HttpStatusCode.OK, new { }, requestMessage => capturedRequest = requestMessage);
+
+        await _sut.RestoreFosterChild(childId);
+
+        await AssertRequestAsync(capturedRequest!, HttpMethod.Patch, $"/foster-family/child/{childId}/restore", new { });
     }
 
     [Test]
