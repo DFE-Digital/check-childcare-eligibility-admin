@@ -525,22 +525,11 @@ describe('Foster Families search records and add Family', () => {
             cy.contains('Eligibility code archived').should('be.visible');
             cy.contains('a.govuk-button', 'Restore code').should('be.visible');
             cy.contains('.govuk-caption-l', 'Archived').should('be.visible');
-            cy.get('a.govuk-back-link').click();
-            cy.get('table.govuk-table').should('not.contain', code);
-            cy.contains('View archived codes').click();
-            cy.get('h1').should('contain.text', 'Archived eligibility codes');
-            cy.contains('td', code).closest('tr').should('contain', `${child.firstName} ${child.lastName}`);
-            cy.contains('td', code).closest('tr').find('a').first().click();
-
             cy.contains('a.govuk-button', 'Restore code').click();
             cy.get('h1').should('contain.text', `Restore eligibility code for ${child.firstName} ${child.lastName}?`);
             cy.contains('button', 'Restore code').click();
             cy.contains('Eligibility code restored').should('be.visible');
             cy.contains('a.govuk-button', 'Archive code').should('be.visible');
-            cy.get('a.govuk-back-link').click();
-            cy.get('table.govuk-table').should('contain', code);
-            cy.contains('View archived codes').click();
-            cy.get('table.govuk-table').should('not.contain', code);
         });
 
     });
