@@ -9,7 +9,7 @@ namespace CheckChildcareEligibility.Admin.ViewModels
         public Guid FosterChildId { get; set; }
         public UpdateCodeStatusAction Action { get; set; }
 
-        public string Status { get; set; }
+        public string UpdateToStatus { get; set; }
         public string Message { get; set; }
         public string ChildFirstName { get; set; }
         public string ChildLastName { get; set; }
@@ -20,7 +20,7 @@ namespace CheckChildcareEligibility.Admin.ViewModels
             ChildFirstName = childFirstName;
             ChildLastName = childLastName;
             Action = action;
-            Status = action switch
+            UpdateToStatus = action switch
             {
                 UpdateCodeStatusAction.Archive => FosterFamiliesConstants.Status.Archived,
                 UpdateCodeStatusAction.Restore => FosterFamiliesConstants.Status.Active,

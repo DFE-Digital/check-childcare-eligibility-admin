@@ -111,9 +111,19 @@ public class FosterFamiliesControllerTests : TestBase
     [Test]
     public async Task ArchiveCodeGet_ReturnsArchiveConfirmationViewModel()
     {
+        
         var childId = Guid.NewGuid();
 
-        var result = await _sut.Archive_Code_FF(childId, "Sam", "Smith");
+        _getChild.Setup(x => x.Execute(childId, false))
+           .ReturnsAsync(new FosterChildResponse
+           {
+               FosterChildId = childId,
+               ChildFirstName = "Sam",
+               ChildLastName ="Smith",
+               Status = FosterFamiliesConstants.Status.Active
+           });
+
+       var result = await _sut.Archive_Code_FF(childId);
 
         var view = result.Should().BeOfType<ViewResult>().Subject;
         view.ViewName.Should().Be("UpdateStatus_Code_FF");
@@ -122,7 +132,7 @@ public class FosterFamiliesControllerTests : TestBase
         model.ChildFirstName.Should().Be("Sam");
         model.ChildLastName.Should().Be("Smith");
         model.Action.Should().Be(UpdateCodeStatusAction.Archive);
-        model.Status.Should().Be("Archived");
+        model.UpdateToStatus.Should().Be("Archived");
     }
 
     [Test]
@@ -130,7 +140,16 @@ public class FosterFamiliesControllerTests : TestBase
     {
         var childId = Guid.NewGuid();
 
-        var result = await _sut.Restore_Code_FF(childId, "Sam", "Smith");
+        _getChild.Setup(x => x.Execute(childId, false))
+          .ReturnsAsync(new FosterChildResponse
+          {
+              FosterChildId = childId,
+              ChildFirstName = "Sam",
+              ChildLastName = "Smith",
+              Status = FosterFamiliesConstants.Status.Archived
+          });
+
+        var result = await _sut.Restore_Code_FF(childId);
 
         var view = result.Should().BeOfType<ViewResult>().Subject;
         view.ViewName.Should().Be("UpdateStatus_Code_FF");
@@ -139,7 +158,7 @@ public class FosterFamiliesControllerTests : TestBase
         model.ChildFirstName.Should().Be("Sam");
         model.ChildLastName.Should().Be("Smith");
         model.Action.Should().Be(UpdateCodeStatusAction.Restore);
-        model.Status.Should().Be("Active");
+        model.UpdateToStatus.Should().Be("Active");
     }
 
     [Test]
@@ -147,7 +166,9 @@ public class FosterFamiliesControllerTests : TestBase
     {
         var childId = Guid.NewGuid();
 
-        var result = await _sut.Archive_Code_FF(childId);
+        FosterCodeUpdateStatusViewModel fosterChild = new FosterCodeUpdateStatusViewModel(childId, "Sam", "Smith", UpdateCodeStatusAction.Archive);
+
+        var result = await _sut.Archive_Code_FF(fosterChild);
 
         var redirect = result.Should().BeOfType<RedirectToActionResult>().Subject;
         redirect.ActionName.Should().Be("Code_Record_FF");
@@ -160,8 +181,8 @@ public class FosterFamiliesControllerTests : TestBase
     public async Task RestoreCodePost_RestoresChildAndRedirectsToCodeRecord()
     {
         var childId = Guid.NewGuid();
-
-        var result = await _sut.Restore_Code_FF(childId);
+        FosterCodeUpdateStatusViewModel fosterChild = new FosterCodeUpdateStatusViewModel(childId, "Sam", "Smith", UpdateCodeStatusAction.Archive);
+        var result = await _sut.Restore_Code_FF(fosterChild);
 
         var redirect = result.Should().BeOfType<RedirectToActionResult>().Subject;
         redirect.ActionName.Should().Be("Code_Record_FF");
@@ -689,6 +710,8 @@ public class FosterFamiliesControllerTests : TestBase
     public async Task EnterReconfirmDatePost_WhenValidationFails_ReturnsFormWithoutSavingSession()
     {
         var request = new FosterCodeReconfirmDateViewModel { FosterChildId = Guid.NewGuid() };
+        _getChild.Setup(x => x.Execute(request.FosterChildId, false))
+            .ReturnsAsync(new FosterChildResponse { FosterChildId = request.FosterChildId, Status = FosterFamiliesConstants.Status.Active });
         _validateReconfirmDate
             .Setup(x => x.Execute(request, It.IsAny<Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary>()))
             .Returns(new FosterCodeReconfirmedDateValidationResult { IsValid = false });
@@ -699,6 +722,24 @@ public class FosterFamiliesControllerTests : TestBase
             .Which.ViewName.Should().Be("Enter_Reconfirm_Date_Details_FF");
         _sessionContextService.Verify(
             x => x.SetSessionData(request.FosterChildId.ToString(), "FosterCodeReconfirmDate", request),
+            Times.Never);
+    }
+
+    [Test]
+    public async Task EnterReconfirmDatePost_WhenChildIsArchived_ReturnsNotFound()
+    {
+        var childId = Guid.NewGuid();
+        _getChild.Setup(x => x.Execute(childId, false))
+            .ReturnsAsync(new FosterChildResponse { FosterChildId = childId, Status = FosterFamiliesConstants.Status.Archived });
+
+        var result = await _sut.Enter_Reconfirm_Date_FF(new FosterCodeReconfirmDateViewModel
+        {
+            FosterChildId = childId
+        });
+
+        result.Should().BeOfType<NotFoundResult>();
+        _validateReconfirmDate.Verify(
+            x => x.Execute(It.IsAny<FosterCodeReconfirmDateViewModel>(), It.IsAny<Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary>()),
             Times.Never);
     }
 
@@ -751,6 +792,22 @@ public class FosterFamiliesControllerTests : TestBase
     }
 
     [Test]
+    public async Task EnterReconfirmDateGet_WhenChildIsArchived_ReturnsNotFound()
+    {
+        var childId = Guid.NewGuid();
+        _getChild.Setup(x => x.Execute(childId, false))
+            .ReturnsAsync(new FosterChildResponse
+            {
+                FosterChildId = childId,
+                Status = FosterFamiliesConstants.Status.Archived
+            });
+
+        var result = await _sut.Enter_Reconfirm_Date_FF(childId);
+
+        result.Should().BeOfType<NotFoundResult>();
+    }
+
+    [Test]
     public async Task EnterReconfirmDateGet_WhenReconfirmationIsAllowed_ReturnsDateEntryForm()
     {
         var childId = Guid.NewGuid();
@@ -777,6 +834,8 @@ public class FosterFamiliesControllerTests : TestBase
     public async Task CheckReconfirmDetailsPost_WhenDateIsMissing_RedirectsToDateEntry()
     {
         var childId = Guid.NewGuid();
+        _getChild.Setup(x => x.Execute(childId, true))
+            .ReturnsAsync(new FosterChildResponse { FosterChildId = childId, Status = FosterFamiliesConstants.Status.Active });
 
         var result = await _sut.Check_Reconfirm_Details_FF(new FosterCodeReconfirmCheckDetailsViewModel
         {
@@ -785,6 +844,40 @@ public class FosterFamiliesControllerTests : TestBase
 
         result.Should().BeOfType<RedirectToActionResult>()
             .Which.ActionName.Should().Be("Enter_Reconfirm_Date_FF");
+        _reconfirmCode.Verify(x => x.Execute(It.IsAny<Guid>(), It.IsAny<FosterChildReconfirmRequest>()), Times.Never);
+    }
+
+    [Test]
+    public async Task CheckReconfirmDetailsGet_WhenChildIsArchived_ReturnsNotFound()
+    {
+        var childId = Guid.NewGuid();
+        _getChild.Setup(x => x.Execute(childId, true))
+            .ReturnsAsync(new FosterChildResponse { FosterChildId = childId, Status = FosterFamiliesConstants.Status.Archived });
+
+        var result = await _sut.Check_Reconfirm_Details_FF(childId);
+
+        result.Should().BeOfType<NotFoundResult>();
+        _previewReconfirm.Verify(
+            x => x.Execute(It.IsAny<Guid>(), It.IsAny<FosterChildReconfirmRequest>()),
+            Times.Never);
+    }
+
+    [Test]
+    public async Task CheckReconfirmDetailsPost_WhenChildIsArchived_ReturnsNotFound()
+    {
+        var childId = Guid.NewGuid();
+        _getChild.Setup(x => x.Execute(childId, true))
+            .ReturnsAsync(new FosterChildResponse { FosterChildId = childId, Status = FosterFamiliesConstants.Status.Archived });
+        _sessionContextService
+            .Setup(x => x.GetSessionData<FosterCodeReconfirmDateViewModel>(childId.ToString(), "FosterCodeReconfirmDate"))
+            .Returns(new FosterCodeReconfirmDateViewModel { FosterChildId = childId });
+
+        var result = await _sut.Check_Reconfirm_Details_FF(new FosterCodeReconfirmCheckDetailsViewModel
+        {
+            FosterChildId = childId
+        });
+
+        result.Should().BeOfType<NotFoundResult>();
         _reconfirmCode.Verify(x => x.Execute(It.IsAny<Guid>(), It.IsAny<FosterChildReconfirmRequest>()), Times.Never);
     }
 
