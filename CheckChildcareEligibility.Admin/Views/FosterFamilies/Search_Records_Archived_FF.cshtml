@@ -1,0 +1,19 @@
+﻿@using CheckChildcareEligibility.Admin.Helpers
+@using CheckChildcareEligibility.Admin.ViewModels
+@using CheckChildcareEligibility.Admin.Domain.Constants
+@model CheckChildcareEligibility.Admin.ViewModels.SearchFosterFamiliesRecordsViewModel
+@{
+    ViewData["Title"] = "Archived eligibility codes";
+}
+
+<div class="govuk-grid-column-full">
+    <a class="govuk-back-link backLinkJS" href="@Url.Action("Search_Records_FF", "FosterFamilies")">Back</a>
+
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-full">
+
+            <h1 class="govuk-heading-l">@ViewData["Title"]</h1>          
+             <partial name="Shared/SearchRecordsTablePartial" model="Model">
+        </div>       
+    </div>
+</div>

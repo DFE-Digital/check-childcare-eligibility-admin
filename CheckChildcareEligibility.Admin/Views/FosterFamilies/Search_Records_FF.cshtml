@@ -1,5 +1,6 @@
 ﻿@using CheckChildcareEligibility.Admin.Helpers
 @using CheckChildcareEligibility.Admin.ViewModels
+@using CheckChildcareEligibility.Admin.Domain.Constants
 @model CheckChildcareEligibility.Admin.ViewModels.SearchFosterFamiliesRecordsViewModel
 @{
     ViewData["Title"] = "Manage foster families";
@@ -7,70 +8,20 @@
 
 <div class="govuk-grid-column-full">
     <a class="govuk-back-link backLinkJS" href="@Url.Action("Index", "Home")">Back</a>
-
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-full">
 
             <h1 class="govuk-heading-l">@ViewData["Title"]</h1>
             <p>Manage foster families claiming Childcare for working families.</p>
-
             @Html.ActionLink("Add foster family", "EnterCarer", "FosterFamilies", null, new{ @class = "govuk-button govuk-!-margin-bottom-9" })
-            @if (Model.Data != null && Model.Data.Any())
-            {
-                <h2 class="govuk-heading-m">Children and eligibility codes</h2>
-                <table class="govuk-table govuk-table--small-text-until-tablet">
-                    <thead class="govuk-table__head">
-                        <tr class="govuk-table__row">
-                            <th scope="col" class="govuk-table__header">Child name</th>
-                            <th scope="col" class="govuk-table__header">Child date of birth</th>
-                            <th scope="col" class="govuk-table__header">Eligibility code</th>
-                            <th scope="col" class="govuk-table__header">Carer name</th>
-                            <th scope="col" class="govuk-table__header">Eligibility confirmed on</th>
-                            <th scope="col" class="govuk-table__header">Reconfirm between</th>
-                            <th scope="col" class="govuk-table__header">Grace period end date</th>
-                            <th scope="col" class="govuk-table__header">Reconfirmation status</th>
-                        </tr>
-                    </thead>
-                    <tbody class="govuk-table__body">
-                        @foreach (var item in Model.Data)
-                        {
-                            EligibilityCodeProperties codeProperties = new (item);
-                            string[] reconfirmStatus = WorkingFamiliesCheckHelper.GetReconfirmStatus(item.ReconfirmationProperties);
-                            string reconfirmBetween = WorkingFamiliesCheckHelper.GetReconfirmBetween(codeProperties, longDates: false);
-                            <tr class="govuk-table__row">
-                                <td class="govuk-table__cell">@Html.ActionLink(item.ChildName, "Code_Record_FF", "FosterFamilies", new { item.FosterChildId }, new { @class = "govuk-link" })</td>
-                                <td class="govuk-table__cell">@item.ChildDateOfBirth.ToString("d MMM yyyy")</td>
-                                <td class="govuk-table__cell">@item.EligibilityCode</td>
-                                <td class="govuk-table__cell">@Html.ActionLink(item.CarerName, "Family_Record_FF", "FosterFamilies", new { item.FosterCarerId }, new { @class = "govuk-link" })</td>
-                                <td class="govuk-table__cell">@item.ValidityStartDate.ToString(format: "d MMM yyyy")</td>
-                                <td class="govuk-table__cell">@reconfirmBetween</td>
-                                <td class="govuk-table__cell">@codeProperties.GracePeriodEndDisplayShort</td>
-                                <td class="govuk-table__cell">
-                                    <strong class="govuk-tag govuk-tag--@reconfirmStatus[1]">
-                                        @reconfirmStatus[0]
-                                    </strong>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            }
 
-            @{
-                var paginationModel = new PaginationPartialViewModel
-                {
-                    CurrentPage = Model.PageNumber,
-                    TotalPages = (int)Math.Ceiling((double)Model.TotalNumberOfRecords / Model.PageSize),
-                    RecordsPerPage = Model.PageSize,
-                    TotalRecords = Model.TotalNumberOfRecords,
-                    ControllerName = "FosterFamilies"
-                };
-
-                @if (paginationModel.TotalPages > 1)
-                {
-                    <partial name="PaginationPartial" model="paginationModel" />
-                }
-            }
+            <h2 class="govuk-heading-m">Active eligibility codes</h2>
+             <partial name="Shared/SearchRecordsTablePartial" model="Model">
         </div>
+
+        <h2 class="govuk-heading-m">Archived eligibility codes</h2>
+        <a href="@Url.ActionLink("Search", "FosterFamilies", new { ChildRecordStatusFilter = FosterFamiliesConstants.Status.Archived })" role="button" draggable="false" class="govuk-button  govuk-button--secondary govuk-!-margin-bottom-9" data-module="govuk-button">
+            View archived codes
+        </a>
     </div>
 </div>
