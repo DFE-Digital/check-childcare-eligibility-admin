@@ -14,6 +14,8 @@ namespace CheckChildcareEligibility.Admin.ViewModels
         public string ChildFirstName { get; set; }
         public string ChildLastName { get; set; }
 
+        public FosterCodeUpdateStatusViewModel(){ }
+
         public FosterCodeUpdateStatusViewModel(Guid fosterChild, string childFirstName, string childLastName, UpdateCodeStatusAction action) {
             
             FosterChildId = fosterChild;
