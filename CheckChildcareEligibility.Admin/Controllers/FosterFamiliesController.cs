@@ -2,6 +2,7 @@
 using CheckChildcareEligibility.Admin.Boundary.Requests;
 using CheckChildcareEligibility.Admin.Domain.Constants;
 using CheckChildcareEligibility.Admin.Domain.Enums.FosterFamilies;
+using CheckChildcareEligibility.Admin.Domain.Enums.WorkingFamilies;
 using CheckChildcareEligibility.Admin.Gateways.Interfaces;
 using CheckChildcareEligibility.Admin.Infrastructure;
 using CheckChildcareEligibility.Admin.Models;
@@ -11,6 +12,7 @@ using CheckChildcareEligibility.Admin.UseCases;
 using CheckChildcareEligibility.Admin.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.FeatureManagement.Mvc;
+using System.Reflection;
 
 namespace CheckChildcareEligibility.Admin.Controllers
 {
@@ -1074,6 +1076,7 @@ namespace CheckChildcareEligibility.Admin.Controllers
 
             return RedirectToAction("Code_Record_FF", new { fosterChild.FosterChildId, Confirmation = "Eligibility code archived" });       
         }
+
         [HttpPost("RestoreCode")]
         public async Task<IActionResult> Restore_Code_FF(FosterCodeUpdateStatusViewModel fosterChild)
         {
@@ -1085,6 +1088,7 @@ namespace CheckChildcareEligibility.Admin.Controllers
         public async Task<IActionResult> Enter_Reconfirm_Date_FF(FosterCodeReconfirmDateViewModel request)
         {
             var childResponse = await _getFosterChildUseCase.Execute(request.FosterChildId, false);
+
             if (childResponse.Status == FosterFamiliesConstants.Status.Archived) return NotFound();
 
             var validationResult = _validateFosterCodeReconfirmDateUseCase.Execute(request, ModelState);
@@ -1134,6 +1138,7 @@ namespace CheckChildcareEligibility.Admin.Controllers
         public async Task<IActionResult> Check_Reconfirm_Details_FF(FosterCodeReconfirmCheckDetailsViewModel request)
         {
             var childResponse = await _getFosterChildUseCase.Execute(request.FosterChildId, true);
+
             if (childResponse.Status == FosterFamiliesConstants.Status.Archived) return NotFound();
 
             // Pull the FosterCodeReconfirmDateViewModel from session by FosterChildId if it exists
@@ -1142,7 +1147,7 @@ namespace CheckChildcareEligibility.Admin.Controllers
             if (fosterCodeReconfirmDateViewModel == null) { return RedirectToAction("Enter_Reconfirm_Date_FF", new { request.FosterChildId }); }
 
             // Reconfirm the foster child's eligibility code
-            var reconfirmResponse = await _reconfirmFosterCodeUseCase.Execute(
+            await _reconfirmFosterCodeUseCase.Execute(
                 fosterCodeReconfirmDateViewModel.FosterChildId,
                 new FosterChildReconfirmRequest
                 {
@@ -1151,7 +1156,14 @@ namespace CheckChildcareEligibility.Admin.Controllers
                 }
             );
 
-            // Build view model for the reconfirmation result
+            return RedirectToAction("Code_Reconfirmed_FF", new { fosterChildId = request.FosterChildId });
+        }
+
+        [HttpGet("CodeReconfirmed/{fosterChildId}")]
+        public async Task<IActionResult> Code_Reconfirmed_FF(Guid fosterChildId)
+        {
+            var reconfirmResponse = await _getFosterChildUseCase.Execute(fosterChildId, true);
+
             var viewModel = new FosterCodeReconfirmedViewModel()
             {
                 Response = reconfirmResponse,
