@@ -7,12 +7,14 @@
         public int PageSize { get; set; } = 10;
 
         public string NINOFilter { get; set; } = string.Empty;
+        public string ChildRecordStatusFilter { get; set; } = string.Empty;
 
-        public FosterFamiliesSearchRequest(int pageNumber, int pageSize, string ninoFilter = "")
+        public FosterFamiliesSearchRequest(int pageNumber, int pageSize, string ninoFilter = "", string childRecordStatusFilter = "")
         {
             PageNumber = pageNumber;
             PageSize = pageSize;
             NINOFilter = ninoFilter;
+            ChildRecordStatusFilter = childRecordStatusFilter;
         }
     }
 }

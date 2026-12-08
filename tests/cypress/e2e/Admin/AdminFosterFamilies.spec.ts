@@ -60,7 +60,7 @@ describe('Foster Families search records and add Family', () => {
         cy.get('h1').should('include.text', 'Manage eligibility for childcare support');
     });
 
-    it('Allows an LA user to navigate; to the Foster Families search page and create a new Foster Family record', () => {
+    it('Allows an LA user to create a Foster Family record and archive and restore its eligibility code', () => {
         //Navigate to run a check
         cy.contains('Manage foster families').click();
         cy.get('h1').should('include.text', 'Manage foster families');
@@ -515,6 +515,22 @@ describe('Foster Families search records and add Family', () => {
         cy.url().should('include', 'FosterFamilies/CodeCreated');
         cy.get('.govuk-panel__body strong').invoke('text').should('match', /^\d+$/);
         cy.get('table.govuk-table').should('contain', `${child.firstName} ${child.lastName}`);
+        cy.get('.govuk-panel__body strong').invoke('text').then((eligibilityCode) => {
+            const code = eligibilityCode.trim();
+            cy.contains('View code details').click();
+            cy.contains('a.govuk-button', 'Archive code').click();
+            cy.get('h1').should('contain.text', `Archive eligibility code for ${child.firstName} ${child.lastName}?`);
+            cy.contains('button', 'Archive code').click();
+
+            cy.contains('Eligibility code archived').should('be.visible');
+            cy.contains('a.govuk-button', 'Restore code').should('be.visible');
+            cy.contains('.govuk-caption-l', 'Archived').should('be.visible');
+            cy.contains('a.govuk-button', 'Restore code').click();
+            cy.get('h1').should('contain.text', `Restore eligibility code for ${child.firstName} ${child.lastName}?`);
+            cy.contains('button', 'Restore code').click();
+            cy.contains('Eligibility code restored').should('be.visible');
+            cy.contains('a.govuk-button', 'Archive code').should('be.visible');
+        });
 
     });
 });
