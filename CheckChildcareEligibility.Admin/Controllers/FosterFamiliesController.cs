@@ -1,8 +1,6 @@
-﻿using Azure.Core;
-using CheckChildcareEligibility.Admin.Boundary.Requests;
+﻿using CheckChildcareEligibility.Admin.Boundary.Requests;
 using CheckChildcareEligibility.Admin.Domain.Constants;
 using CheckChildcareEligibility.Admin.Domain.Enums.FosterFamilies;
-using CheckChildcareEligibility.Admin.Domain.Enums.WorkingFamilies;
 using CheckChildcareEligibility.Admin.Gateways.Interfaces;
 using CheckChildcareEligibility.Admin.Infrastructure;
 using CheckChildcareEligibility.Admin.Models;
@@ -12,7 +10,6 @@ using CheckChildcareEligibility.Admin.UseCases;
 using CheckChildcareEligibility.Admin.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.FeatureManagement.Mvc;
-using System.Reflection;
 
 namespace CheckChildcareEligibility.Admin.Controllers
 {
