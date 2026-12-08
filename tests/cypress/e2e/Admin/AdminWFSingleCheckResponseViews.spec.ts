@@ -436,7 +436,7 @@ describe("Single check Working Families response views", () => {
     assertResponseDetails(
       code,
       "AA123456B",
-      "Grace period ends",
+      "Grace period ended",
       undefined,
       "Reconfirm between",
       undefined,
