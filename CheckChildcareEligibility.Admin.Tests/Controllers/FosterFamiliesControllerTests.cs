@@ -899,11 +899,31 @@ public class FosterFamiliesControllerTests : TestBase
             FosterChildId = childId
         });
 
-        var view = result.Should().BeOfType<ViewResult>().Subject;
-        view.ViewName.Should().Be("Code_Reconfirmed_FF");
+        var redirect = result.Should().BeOfType<RedirectToActionResult>().Subject;
+        redirect.ActionName.Should().Be("Code_Reconfirmed_FF");
+        redirect.RouteValues!["fosterChildId"].Should().Be(childId);
         _reconfirmCode.Verify(x => x.Execute(childId, It.Is<FosterChildReconfirmRequest>(request =>
             request.SubmissionDate == submissionDate &&
             request.EligibilityCode == "FOSTER-CODE")), Times.Once);
+    }
+
+    [Test]
+    public async Task CodeReconfirmedGet_LoadsChildAndReturnsConfirmationView()
+    {
+        var childId = Guid.NewGuid();
+        var childResponse = new FosterChildResponse
+        {
+            FosterChildId = childId,
+            EligibilityCode = "UPDATED-CODE"
+        };
+        _getChild.Setup(x => x.Execute(childId, true)).ReturnsAsync(childResponse);
+
+        var result = await _sut.Code_Reconfirmed_FF(childId);
+
+        var view = result.Should().BeOfType<ViewResult>().Subject;
+        view.ViewName.Should().Be("Code_Reconfirmed_FF");
+        view.Model.Should().BeOfType<FosterCodeReconfirmedViewModel>()
+            .Which.Response.Should().BeSameAs(childResponse);
     }
 
     private void SetupCompleteJourney(string contextId)
