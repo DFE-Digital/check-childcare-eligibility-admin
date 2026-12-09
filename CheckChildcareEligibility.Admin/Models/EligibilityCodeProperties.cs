@@ -117,6 +117,7 @@ namespace CheckChildcareEligibility.Admin.Models
 
         public bool IsReconfirmed => IsEligible && !IsNotValidForCurrentTerm && !IsInGracePeriod && NextTerm.Name != TermName.None;
 
+        public bool HasGracePeriodEnded => IsGracePeriodEndDateApplied && GracePeriodEndDate < DateTime.UtcNow.Date;
 
         public string GracePeriodEndDisplay => GracePeriodEndDisplayInternal(longDates: true);
 
@@ -128,7 +129,7 @@ namespace CheckChildcareEligibility.Admin.Models
             {
                 return WorkingFamiliesResponseDetails.StatusNotApplicable;
             }
-            if(IsExpired && !IsGracePeriodEndDateApplied)
+            if (IsExpired && !IsGracePeriodEndDateApplied)
             {
                 return WorkingFamiliesResponseDetails.StatusNotApplicable;
             }
@@ -139,9 +140,9 @@ namespace CheckChildcareEligibility.Admin.Models
             return longDates ? GracePeriodEndDate.ToString("d MMMM yyyy") : GracePeriodEndDate.ToString("d MMM yyyy");
         }
 
-        public string GracePeriodEndLabel => ChildTooOld
-                ? "Grace period ended"
-                : "Grace period ends";
+        public string GracePeriodEndLabel => ChildTooOld || HasGracePeriodEnded
+        ? "Grace period ended"
+        : "Grace period ends";
 
     }
 }
