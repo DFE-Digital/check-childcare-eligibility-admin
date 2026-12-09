@@ -43,7 +43,7 @@ public class BulkReferenceExportTests : TestBase
         [Values(CheckEligibilityType.TwoYearOffer, CheckEligibilityType.EarlyYearPupilPremium,
             CheckEligibilityType.WorkingFamilies)] CheckEligibilityType type,
         [Values(false, true)] bool downloadFromStatusPage,
-        [Values("populated", "blank", "legacy", "empty")] string scenario)
+        [Values("populated", "blank", "legacy", "clean", "empty")] string scenario)
     {
         var workingFamilies = type == CheckEligibilityType.WorkingFamilies;
         var eypp = type == CheckEligibilityType.EarlyYearPupilPremium;
@@ -54,8 +54,15 @@ public class BulkReferenceExportTests : TestBase
             ? new[] { "eligible", "notEligible", "notFound", "error" }
             : new[] { "eligible", "notEligible", "parentNotFound", "error" };
         var outcomes = workingFamilies
-            ? new[] { "Code valid", "Code expired", "Information does not match records", "System error - try again later" }
-            : new[] { "Eligible", "May not be eligible", "Information does not match records", "Try again" };
+            ? new[] { "Code valid", "Code expired", "Information does not match records", "System error" }
+            : new[] { "Eligible", "May not be eligible", "Information does not match records", "System error" };
+        var hasError = scenario != "clean" && scenario != "empty";
+        if (!hasError)
+        {
+            statuses[3] = statuses[0];
+            outcomes[3] = outcomes[0];
+        }
+        const string correlationId = "000a2732-f100-4346-99e3-768a29378ee6";
         var data = new JArray();
         if (scenario != "empty")
         {
@@ -77,6 +84,16 @@ public class BulkReferenceExportTests : TestBase
                 };
                 if (scenario != "legacy")
                     item["Reference"] = references[i] == null ? JValue.CreateNull() : new JValue(references[i]);
+                if (i == 0 || (i == 3 && scenario is "populated" or "blank"))
+                    item["ErrorCode"] = "STE20";
+                if (i != 3 || scenario is "populated" or "legacy")
+                    item["EligibilityCheckID"] = correlationId;
+                if (workingFamilies && i == 3 && hasError)
+                {
+                    item["ValidityStartDate"] = JValue.CreateNull();
+                    item["ValidityEndDate"] = JValue.CreateNull();
+                    item["GracePeriodEndDate"] = JValue.CreateNull();
+                }
                 data.Add(item);
             }
         }
@@ -137,7 +154,7 @@ public class BulkReferenceExportTests : TestBase
             : eypp
                 ? EarlyYearPupilPremiumHeaders
                 : TwoYearOfferHeaders;
-        csv.HeaderRecord.Should().Equal(headers);
+        csv.HeaderRecord.Should().Equal(hasError ? [..headers, "Error code", "Correlation ID"] : headers);
         var rows = new List<string[]>();
         while (csv.Read())
             rows.Add(csv.Parser.Record!.ToArray());
@@ -152,6 +169,16 @@ public class BulkReferenceExportTests : TestBase
                     ? new[] { "Parent" + (i + 1), "1980-01-01", "AB123456C", "12/34/56789",
                         outcomes[i], reference }
                     : new[] { "Parent" + (i + 1), "1980-01-01", "AB123456C", outcomes[i], reference };
+            if (workingFamilies && i == 3 && hasError)
+            {
+                expected[4] = expected[5] = expected[6] = "";
+            }
+            if (hasError)
+            {
+                expected = [..expected,
+                    i == 3 && scenario is "populated" or "blank" ? "STE20" : "",
+                    i == 3 && scenario is "populated" or "legacy" ? correlationId : ""];
+            }
             rows[i].Should().Equal(expected);
         }
         handler.Protected().Verify("SendAsync", Times.Once(),
