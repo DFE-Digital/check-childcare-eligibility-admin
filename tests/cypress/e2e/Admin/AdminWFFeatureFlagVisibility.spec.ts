@@ -64,16 +64,11 @@ describe('Batch check menu — Telford LA (WF disabled)', () => {
         cy.url().should('include', '/Home/MenuBulkCheck');
     });
 
-    it('does not show the "Childcare for working families" tile', () => {
-        cy.contains('button', WF_TILE_TEXT).should('not.exist');
-    });
-
-    it('still shows the "Early learning for 2-year-olds" tile', () => {
-        cy.contains('button', TWO_YO_TILE_TEXT).should('exist');
-    });
-
-    it('still shows the "Early years pupil premium" tile', () => {
-        cy.contains('button', EYPP_TILE_TEXT).should('exist');
+    it('shows the available eligibility tiles in the correct order', () => {
+        cy.get('.dfe-grid-container .dfe-card button').should(($buttons) => {
+            const labels = Array.from($buttons, (button) => button.textContent?.trim());
+            expect(labels).to.deep.equal([TWO_YO_TILE_TEXT, EYPP_TILE_TEXT]);
+        });
     });
 });
 
@@ -85,15 +80,10 @@ describe('Batch check menu — Manchester City Council LA (WF enabled)', () => {
         cy.url().should('include', '/Home/MenuBulkCheck');
     });
 
-    it('shows the "Childcare for working families" tile', () => {
-        cy.contains('button', WF_TILE_TEXT).should('exist');
-    });
-
-    it('shows the "Early learning for 2-year-olds" tile', () => {
-        cy.contains('button', TWO_YO_TILE_TEXT).should('exist');
-    });
-
-    it('shows the "Early years pupil premium" tile', () => {
-        cy.contains('button', EYPP_TILE_TEXT).should('exist');
+    it('shows the available eligibility tiles in the correct order', () => {
+        cy.get('.dfe-grid-container .dfe-card button').should(($buttons) => {
+            const labels = Array.from($buttons, (button) => button.textContent?.trim());
+            expect(labels).to.deep.equal([WF_TILE_TEXT, TWO_YO_TILE_TEXT, EYPP_TILE_TEXT]);
+        });
     });
 });
