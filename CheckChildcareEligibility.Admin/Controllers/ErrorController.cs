@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using CheckChildcareEligibility.Admin.Models;
+using CheckChildcareEligibility.Admin.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,6 +18,18 @@ public class ErrorController : Controller
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Index()
     {
+        if (HttpContext.Response.StatusCode == StatusCodes.Status403Forbidden)
+        {
+
+            return RedirectToAction("Error403");
+            // var reason = HttpContext.Items[
+            //     MefcsLocalAuthorityAuthorizationHandler.AuthorizationFailureReasonItem]?.ToString();
+
+            // return reason == MefcsLocalAuthorityAuthorizationHandler.UnauthorizedOrganization
+            //     ? View("/Views/Home/UnauthorizedOrganization.cshtml")
+            //     : View("/Views/Home/UnauthorizedRole.cshtml");
+        }
+
         // Get the details of the exception that occurred
         var exceptionFeature = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
 
@@ -52,5 +65,15 @@ public class ErrorController : Controller
     public IActionResult Error503()
     {
         return View("ServiceNotAvailable");
+    }
+
+    public IActionResult Error403()
+    {
+        var reason = HttpContext.Items[
+            MefcsLocalAuthorityAuthorizationHandler.AuthorizationFailureReasonItem]?.ToString();
+
+        return reason == MefcsLocalAuthorityAuthorizationHandler.UnauthorizedOrganization
+            ? View("/Views/Home/UnauthorizedOrganization.cshtml")
+            : View("/Views/Home/UnauthorizedRole.cshtml");
     }
 }
