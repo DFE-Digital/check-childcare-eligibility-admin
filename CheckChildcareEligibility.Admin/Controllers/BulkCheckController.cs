@@ -320,22 +320,39 @@ public class BulkCheckController : BaseController
             new UTF8Encoding(encoderShouldEmitUTF8Identifier: true)))
         using (var csvWriter = new CsvWriter(streamWriter, CultureInfo.InvariantCulture))
         {
+            var rows = records.ToList();
+            var includeErrorColumns = rows.Any(row => row.Outcome == IBulkExport.SystemErrorOutcome);
+
             switch (checkEligibilityType)
             {
                 case CheckEligibilityType.WorkingFamilies:
-                    csvWriter.WriteRecords(records.Cast<BulkExportWorkingFamilies>());
+                    WriteBulkExportRecords(csvWriter, rows.Cast<BulkExportWorkingFamilies>(), includeErrorColumns);
                     break;
                 case CheckEligibilityType.EarlyYearPupilPremium:
-                    csvWriter.WriteRecords(records.Cast<BulkExportEYPP>());
+                    WriteBulkExportRecords(csvWriter, rows.Cast<BulkExportEYPP>(), includeErrorColumns);
                     break;
                 default:
-                    csvWriter.WriteRecords(records.Cast<BulkExport2YO>());
+                    WriteBulkExportRecords(csvWriter, rows.Cast<BulkExport2YO>(), includeErrorColumns);
                     break;
             }
             streamWriter.Flush();
             return memoryStream.ToArray();
         }
     }
+    private static void WriteBulkExportRecords<T>(CsvWriter csv, IEnumerable<T> rows, bool includeErrorColumns)
+        where T : IBulkExport
+    {
+        var map = csv.Context.AutoMap<T>();
+        var nextIndex = map.GetMaxIndex() + 1;
+        var type = typeof(T);
+        map.Map(type, type.GetProperty(nameof(IBulkExport.ErrorCode))!)
+            .Ignore(!includeErrorColumns).Index(nextIndex).Name("Error code");
+        map.Map(type, type.GetProperty(nameof(IBulkExport.CorrelationId))!)
+            .Ignore(!includeErrorColumns).Index(nextIndex + 1).Name("Correlation ID");
+        csv.Context.RegisterClassMap(map);
+        csv.WriteRecords(rows);
+    }
+
     private string GetFileNamePrefix(string? eligibilityType)
     {
         switch (eligibilityType)

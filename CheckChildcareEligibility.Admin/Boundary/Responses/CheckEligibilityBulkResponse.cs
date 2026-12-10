@@ -22,6 +22,8 @@ public class CheckEligibilityBulkResponse : CheckEligibilityBulkResponseBase
                 NI = x.NationalInsuranceNumber,
                 NASS = x.NationalAsylumSeekerServiceNumber,
                 Outcome = GetStatusDescription(x.Status),
+                ErrorCode = x.Status == nameof(CheckEligibilityStatus.error) ? x.ErrorCode : null,
+                CorrelationId = x.Status == nameof(CheckEligibilityStatus.error) ? x.EligibilityCheckID : null,
             }),
             _ => orderedData.Select(x => new BulkExport2YO
             {
@@ -30,6 +32,8 @@ public class CheckEligibilityBulkResponse : CheckEligibilityBulkResponseBase
                 DOB = x.DateOfBirth,
                 NI = x.NationalInsuranceNumber,
                 Outcome = GetStatusDescription(x.Status),
+                ErrorCode = x.Status == nameof(CheckEligibilityStatus.error) ? x.ErrorCode : null,
+                CorrelationId = x.Status == nameof(CheckEligibilityStatus.error) ? x.EligibilityCheckID : null,
             })
         };
     }
@@ -50,7 +54,7 @@ public class CheckEligibilityBulkResponse : CheckEligibilityBulkResponseBase
                 return "May not be eligible";
 
             case CheckEligibilityStatus.error:
-                return "Try again";
+                return IBulkExport.SystemErrorOutcome;
 
             default:
                 return status;
@@ -65,7 +69,7 @@ public abstract class CheckEligibilityBulkResponseBase
 
 public class CheckEligibilityBulkWorkingFamiliesResponse : CheckEligibilityBulkResponseBase
 {
-    public IEnumerable<CheckEligibilityItemWorkingFamilies> Data { get; set; }
+    public IEnumerable<BulkWorkingFamiliesCheckItem> Data { get; set; } = [];
 
     public override IEnumerable<IBulkExport> BulkDataMapper(CheckEligibilityType eligibilityType)
     {
@@ -75,10 +79,12 @@ public class CheckEligibilityBulkWorkingFamiliesResponse : CheckEligibilityBulkR
             Reference = x.Reference?.Trim(),
             ChildDOB = x.DateOfBirth,
             NI = x.NationalInsuranceNumber,
-            ValidityStartDate = x.ValidityStartDate.ToString("yyyy-MM-dd"),
-            GracePeriodEnds = x.GracePeriodEndDate.ToString("yyyy-MM-dd"),
-            ValidityEndDate = x.ValidityEndDate.ToString("yyyy-MM-dd"),
+            ValidityStartDate = x.ValidityStartDate?.ToString("yyyy-MM-dd"),
+            GracePeriodEnds = x.GracePeriodEndDate?.ToString("yyyy-MM-dd"),
+            ValidityEndDate = x.ValidityEndDate?.ToString("yyyy-MM-dd"),
             Outcome = GetStatusDescription(x.Status),
+            ErrorCode = x.Status == nameof(CheckEligibilityStatus.error) ? x.ErrorCode : null,
+            CorrelationId = x.Status == nameof(CheckEligibilityStatus.error) ? x.EligibilityCheckID : null,
         });
     }
 
@@ -98,10 +104,18 @@ public class CheckEligibilityBulkWorkingFamiliesResponse : CheckEligibilityBulkR
                 return "Code expired";
 
             case CheckEligibilityStatus.error:
-                return "System error - try again later";
+                return IBulkExport.SystemErrorOutcome;
 
             default:
                 return status;
         }
     }
+}
+
+public class BulkWorkingFamiliesCheckItem : CheckEligibilityItem
+{
+    public string? EligibilityCode { get; set; }
+    public DateTime? ValidityStartDate { get; set; }
+    public DateTime? ValidityEndDate { get; set; }
+    public DateTime? GracePeriodEndDate { get; set; }
 }
