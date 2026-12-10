@@ -1,5 +1,7 @@
 import "cypress-file-upload";
 
+const eligibleTestNino = "NN123456C";
+
 const services = [
   {
     key: "2YO",
@@ -11,7 +13,7 @@ const services = [
       "Parent National Insurance number",
       "Reference (optional)",
     ],
-    uploadRow: ["TESTER", "2000-01-01", "AB123456A"],
+    uploadRow: ["TESTER", "2000-01-01", eligibleTestNino],
     resultHeaders: [
       "Parent Last Name",
       "Parent Date of Birth",
@@ -19,7 +21,7 @@ const services = [
       "Outcome",
       "Reference (optional)",
     ],
-    resultRow: ["TESTER", "2000-01-01", "AB123456A"],
+    resultRow: ["TESTER", "2000-01-01", eligibleTestNino],
   },
   {
     key: "EYPP",
@@ -32,7 +34,7 @@ const services = [
       "Parent asylum support reference number",
       "Reference (optional)",
     ],
-    uploadRow: ["TESTER", "2000-01-01", "AB123456A", ""],
+    uploadRow: ["TESTER", "2000-01-01", eligibleTestNino, ""],
     resultHeaders: [
       "Parent Last Name",
       "Parent Date of Birth",
@@ -41,7 +43,7 @@ const services = [
       "Outcome",
       "Reference (optional)",
     ],
-    resultRow: ["TESTER", "2000-01-01", "AB123456A"],
+    resultRow: ["TESTER", "2000-01-01", eligibleTestNino],
   },
   {
     key: "WF",
