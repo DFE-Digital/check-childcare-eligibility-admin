@@ -107,7 +107,7 @@ var useCustomErrorPages = app.Configuration.GetValue<bool>("UseCustomErrorPages"
 if (!app.Environment.IsDevelopment() || useCustomErrorPages)
 {
     app.UseMiddleware<CustomExceptionHandlerMiddleware>();
-    app.UseStatusCodePagesWithReExecute("/Error/{0}");
+    app.UseStatusCodePagesWithReExecute("/Error/Error{0}");
 }
 
 app.MapHealthChecks("/healthcheck");
