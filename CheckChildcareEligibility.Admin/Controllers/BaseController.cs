@@ -1,13 +1,15 @@
 using CheckChildcareEligibility.Admin.Domain.DfeSignIn;
+using CheckChildcareEligibility.Admin.Authorization;
 using CheckChildcareEligibility.Admin.Helpers;
 using CheckChildcareEligibility.Admin.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using System.Text.Json;
 
 namespace CheckChildcareEligibility.Admin.Controllers;
 
-[Authorize]
+[Authorize(Policy = MefcsLocalAuthorityPolicy.Name)]
 public class BaseController : Controller
 {
     protected DfeClaims? _Claims;
@@ -25,10 +27,40 @@ public class BaseController : Controller
 
     public async Task GetDfeClaimsAsync()
     {
-        _Claims = DfeSignInExtensions.GetDfeClaims(HttpContext.User.Claims);
+        var httpContext = ControllerContext?.HttpContext;
+        if (httpContext == null)
+        {
+            return;
+        }
+
+        var items = httpContext.Items;
+        if (items != null &&
+            items.TryGetValue(MefcsLocalAuthorityAuthorizationHandler.DfeClaimsItem, out var cachedClaims) &&
+            cachedClaims is DfeClaims dfeClaims)
+        {
+            _Claims = dfeClaims;
+            return;
+        }
+
+        try
+        {
+            _Claims = httpContext.User == null ? null : DfeSignInExtensions.GetDfeClaims(httpContext.User.Claims);
+        }
+        catch (JsonException)
+        {
+            _Claims = null;
+        }
+        catch (InvalidOperationException)
+        {
+            _Claims = null;
+        }
+        catch (NullReferenceException)
+        {
+            _Claims = null;
+        }
 
         // Fetch roles from DfE Sign-in API
-        if (_Claims.Organisation.Id != Guid.Empty && !string.IsNullOrEmpty(_Claims.User?.Id))
+        if (_Claims?.Organisation?.Id != null && _Claims.Organisation.Id != Guid.Empty && !string.IsNullOrEmpty(_Claims.User?.Id))
         {
             _Claims.Roles = await _dfeSignInApiService.GetUserRolesAsync(_Claims.User.Id, _Claims.Organisation.Id);
         }
