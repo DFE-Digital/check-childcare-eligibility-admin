@@ -3,6 +3,8 @@ using CheckChildcareEligibility.Admin.Controllers;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Moq;
 
 namespace CheckChildcareEligibility.Admin.Tests.Controllers;
 
@@ -11,12 +13,14 @@ internal class ErrorControllerTests
 {
     private ErrorController _sut = null!;
     private DefaultHttpContext _httpContext = null!;
+    private ILogger<ErrorController> _loggerMock;
 
     [SetUp]
     public void SetUp()
     {
         _httpContext = new DefaultHttpContext();
-        _sut = new ErrorController()
+        _loggerMock = Mock.Of<ILogger<ErrorController>>();
+        _sut = new ErrorController(_loggerMock)
         {
             ControllerContext = new ControllerContext { HttpContext = _httpContext }
         };
