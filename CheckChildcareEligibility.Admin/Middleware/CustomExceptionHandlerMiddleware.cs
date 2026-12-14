@@ -25,10 +25,10 @@ public class CustomExceptionHandlerMiddleware
             
             var redirectPath = ex.HttpRequestError switch
             {
-                System.Net.Http.HttpRequestError.ConnectionError => "/Error/ServiceNotAvailable",
-                _ when ex.Message.Contains("Service temporarily unavailable") => "/Error/ServiceNotAvailable",
-                _ when ex.Message.Contains("Resource not found") => "/Error/NotFound",
-                _ => "/Error/ServiceProblem"
+                System.Net.Http.HttpRequestError.ConnectionError => "/Error/Error503",
+                _ when ex.Message.Contains("Service temporarily unavailable") => "/Error/Error503",
+                _ when ex.Message.Contains("Resource not found") => "/Error/Error404",
+                _ => "/Error/Error500"
             };
 
             context.Response.Redirect(redirectPath);
@@ -36,7 +36,7 @@ public class CustomExceptionHandlerMiddleware
         catch (Exception ex)
         {
             _logger.LogError(ex, "An unexpected error occurred: {Message}", ex.Message);
-            context.Response.Redirect("/Error/ServiceProblem");
+            context.Response.Redirect("/Error/Error500");
         }
     }
 }

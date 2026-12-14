@@ -11,23 +11,6 @@ public class HomeController : BaseController
     }
     public async Task<IActionResult> Index()
     {
-        // Check if the organization is a Local Authority
-        if (_Claims?.Organisation?.Category?.Name == null ||
-            !_Claims.Organisation.Category.Name.Equals("Local Authority", StringComparison.OrdinalIgnoreCase))
-        {
-            return View("UnauthorizedOrganization");
-        }
-
-        // Check if the user has the required role
-        const string requiredRoleCode = "mefcsLocalAuthority";
-        var hasRequiredRole = _Claims.Roles.Any(r =>
-            r.Code.Equals(requiredRoleCode, StringComparison.OrdinalIgnoreCase));
-
-        if (!hasRequiredRole)
-        {
-            return View("UnauthorizedRole");
-        }
-
         return View(_Claims);
     }
 
