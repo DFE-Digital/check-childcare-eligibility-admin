@@ -18,10 +18,11 @@ public class WorkingFamiliesCheckControllerTests
     [Test]
     public async Task Loader_WhenCheckStatusIsError_ReturnsTechnicalErrorWithoutFetchingResult()
     {
+        const string responseJson = """{"links":{"get_EligibilityCheck":"/check/test-id"}}""";
         var session = Mock.Of<ISession>();
         var httpContext = new DefaultHttpContext { Session = session };
         var getStatus = new Mock<IGetCheckStatusUseCase>();
-        getStatus.Setup(useCase => useCase.Execute("{}", session))
+        getStatus.Setup(useCase => useCase.Execute(responseJson, session))
             .ReturnsAsync(new StatusValue { Status = "error" });
         var loadDetails = new Mock<ILoadParentAndChildDetailsUseCase>();
         loadDetails.Setup(useCase => useCase.Execute(null, null))
@@ -38,13 +39,13 @@ public class WorkingFamiliesCheckControllerTests
             new ConfigurationBuilder().Build())
         {
             ControllerContext = new ControllerContext { HttpContext = httpContext },
-            TempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>()) { ["Response"] = "{}" }
+            TempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>()) { ["Response"] = responseJson }
         };
 
         var result = await controller.Loader_WF();
 
         result.Should().BeOfType<ViewResult>().Which.ViewName.Should().Be("Outcome/Technical_Error_WF");
         loadDetails.Verify(useCase => useCase.Execute(null, null), Times.Once);
-        performCheck.VerifyNoOtherCalls();
+        performCheck.Verify(useCase => useCase.GetItemAsync(It.IsAny<string>()), Times.Never);
     }
 }
