@@ -139,7 +139,7 @@ describe('Full journey of checking eligibility in LA portal', () => {
         cy.url().should('include', 'Check/Loader');
 
         // Not eligible outcome - LA specific view
-        cy.get('.govuk-notification-banner__heading', { timeout: 80000 }).should('include.text', 'The children of this parent or guardian may not be eligible');
+        cy.get('.govuk-notification-banner__heading', { timeout: 80000 }).should('include.text', 'The children of this parent or guardian are not eligible for');
 
         // Verify parent details displayed
         cy.get('.govuk-summary-list').within(() => {

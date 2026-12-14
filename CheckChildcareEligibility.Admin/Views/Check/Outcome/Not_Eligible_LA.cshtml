@@ -1,12 +1,12 @@
 @model CheckChildcareEligibility.Admin.ViewModels.EligibilityOutcomeViewModel
 @{
-    ViewData["Title"] = "May not be eligible";
+    ViewData["Title"] = "Not eligible at the time of check";
 }
 
 @inject IConfiguration Configuration
 
 <div class="govuk-grid-column-full">
-        <a class="govuk-back-link-nolink"></a>
+    <a class="govuk-back-link-nolink"></a>
 
     <div id="content" data-type="Not_Eligible" class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds">
@@ -20,9 +20,9 @@
                 </div>
                 <div class="govuk-notification-banner__content">
                     <p class="govuk-notification-banner__heading">
-                        The children of this parent or guardian may not be eligible for @Model.EligibilityTypeLabel.
+                        The children of this parent or guardian are not eligible for @Model.EligibilityTypeLabel at the time of the check.
                     </p>
-                    <p class="govuk-body">They'll need to provide supporting evidence if they think they are eligible.</p>
+                    <p class="govuk-body">If the parent or guardian thinks they are eligible, ask them to provide supporting evidence.</p>
                 </div>
             </div>
 
@@ -48,7 +48,7 @@
                             @DateTime.Parse(Model.ParentDateOfBirth).ToString("d MMMM yyyy")
                         </dd>
                     </div>
-                     <div class="govuk-summary-list__row">
+                    <div class="govuk-summary-list__row">
                         <dt class="govuk-summary-list__key">
                             @Model.IdentifierOutcomeView.IdentifierLabel
                         </dt>
@@ -67,10 +67,10 @@
                 switch (Model.EligibilityType)
                 {
                     case "2YO":
-                        <p> @Html.ActionLink("See a complete list of acceptable evidence (opens in new tab).", "_2yo_Guidance", "Check", null, new { @class = "govuk-link", target = "_blank" }) </P> 
+                        <p> @Html.ActionLink("See a complete list of acceptable evidence (opens in new tab).", "_2yo_Guidance", "Check", null, new { @class = "govuk-link", target = "_blank" }) </P>
                         break;
                     case "EYPP":
-                        <p> @Html.ActionLink("See a complete list of acceptable evidence (opens in new tab).", "Eypp_Guidance", "Check", null, new { @class = "govuk-link", target = "_blank" }) </P> 
+                        <p> @Html.ActionLink("See a complete list of acceptable evidence (opens in new tab).", "Eypp_Guidance", "Check", null, new { @class = "govuk-link", target = "_blank" }) </P>
                         break;
                 }
             }
