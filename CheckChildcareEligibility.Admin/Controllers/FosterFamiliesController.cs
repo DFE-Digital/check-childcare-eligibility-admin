@@ -60,8 +60,7 @@ namespace CheckChildcareEligibility.Admin.Controllers
             IReconfirmFosterCodeUseCase reconfirmFosterCodeUseCase,
             IUpdateFosterChildUseCase updateFosterChildUseCase,
             IDfeSignInApiService dfeSignInApiService,
-            IFosterFamiliesGateway fosterFamiliesGateway,
-        IConfiguration configuration) : base(dfeSignInApiService, configuration)
+            IFosterFamiliesGateway fosterFamiliesGateway) : base(dfeSignInApiService)
         {
             _sessionContextService = sessionContextService;
             _searchFosterFamiliesRecordsUseCase = searchFosterFamiliesRecordsUseCase;

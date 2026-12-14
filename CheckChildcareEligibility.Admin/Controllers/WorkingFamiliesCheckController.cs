@@ -27,8 +27,7 @@ public class WorkingFamiliesCheckController : BaseController
         IPerformWFEligibilityCheckUseCase performWFEligibilityCheckUseCase,
         IGetCheckStatusUseCase getCheckStatusUseCase,
         IValidateParentAndChildDetailsUseCase validateParentAndChildDetailsUseCase,
-        IDfeSignInApiService dfeSignInApiService,
-        IConfiguration configuration) : base(dfeSignInApiService, configuration)
+        IDfeSignInApiService dfeSignInApiService) : base(dfeSignInApiService)
     {
 
         _logger = logger;

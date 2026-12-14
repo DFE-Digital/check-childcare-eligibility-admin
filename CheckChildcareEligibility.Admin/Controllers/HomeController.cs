@@ -5,8 +5,7 @@ namespace CheckChildcareEligibility.Admin.Controllers;
 
 public class HomeController : BaseController
 {
-    public HomeController(IDfeSignInApiService dfeSignInApiService,
-        IConfiguration configuration) : base(dfeSignInApiService, configuration)
+    public HomeController(IDfeSignInApiService dfeSignInApiService) : base(dfeSignInApiService)
     {
     }
     public async Task<IActionResult> Index()
@@ -25,7 +24,6 @@ public class HomeController : BaseController
             TempData.Remove("ParentAndChildDetails");
             TempData.Remove("Errors");
         }
-        ViewBag.CanUseWorkingFamilies = IsWorkingFamiliesEnabledForLA();
         return View("MenuSingleCheck", _Claims);
     }
 
@@ -57,7 +55,6 @@ public class HomeController : BaseController
     //Bulk
     public IActionResult MenuBulkCheck()
     {
-        ViewBag.CanUseWorkingFamilies = IsWorkingFamiliesEnabledForLA();
         return View(_Claims);
     }
 
