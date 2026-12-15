@@ -55,7 +55,7 @@ public class BulkReferenceExportTests : TestBase
             : new[] { "eligible", "notEligible", "parentNotFound", "error" };
         var outcomes = workingFamilies
             ? new[] { "Code valid", "Code expired", "Information does not match records", "System error - try again later" }
-            : new[] { "Eligible", "May not be eligible", "Information does not match records", "Try again" };
+            : new[] { "Eligible", "Not eligible at time of check", "Information does not match records", "Try again" };
         var data = new JArray();
         if (scenario != "empty")
         {
