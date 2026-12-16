@@ -21,6 +21,9 @@ public class CheckEligibilityItem
 
     public string NationalInsuranceNumber { get; set; }
 
+    public string? EligibilityCheckID { get; set; }
+    public string? ErrorCode { get; set; }
+
     public int? Order { get; set; }
 
     public string? Reference { get; set; }

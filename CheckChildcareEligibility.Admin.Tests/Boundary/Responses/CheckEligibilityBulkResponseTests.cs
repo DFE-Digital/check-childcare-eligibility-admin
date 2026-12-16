@@ -70,13 +70,13 @@ public class CheckEligibilityBulkResponseTests
         {
             Data =
             [
-                new CheckEligibilityItemWorkingFamilies
+                new BulkWorkingFamiliesCheckItem
                 {
                     Order = 2,
                     EligibilityCode = "SECOND",
                     Status = "eligible"
                 },
-                new CheckEligibilityItemWorkingFamilies
+                new BulkWorkingFamiliesCheckItem
                 {
                     Order = 1,
                     EligibilityCode = "FIRST",
@@ -101,7 +101,7 @@ public class CheckEligibilityBulkResponseTests
         {
             Data =
             [
-                new CheckEligibilityItemWorkingFamilies
+                new BulkWorkingFamiliesCheckItem
                 {
                     ValidityStartDate = new DateTime(2027, 7, 1),
                     ValidityEndDate = new DateTime(2027, 9, 30),
