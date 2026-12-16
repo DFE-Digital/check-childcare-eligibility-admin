@@ -4,7 +4,7 @@
 }
 <div class="govuk-grid-column-two-thirds">
 
-    <a class="govuk-back-link" asp-controller="Report" asp-action="Reports">Back</a>
+    <a class="govuk-back-link backLinkJS" href="@Url.Action("Report", "Reports")">Back</a>
     @if (!ViewData.ModelState.IsValid)
     {
         <div class="govuk-error-summary" data-module="govuk-error-summary">
