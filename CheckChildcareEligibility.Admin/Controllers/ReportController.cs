@@ -22,24 +22,18 @@ namespace CheckChildcareEligibility.Admin.Controllers
         public ReportController(
              IPerformEligibilityCodeHistoryReportUseCase performEligibilityCodeHistoryReportUse,
              IValidateEligibilityCodeUseCase validateEligibilityCodeUseCase,
-            IDfeSignInApiService dfeSignInApiService,
-            IConfiguration configuration) : base(dfeSignInApiService, configuration)
+            IDfeSignInApiService dfeSignInApiService) : base(dfeSignInApiService)
         {
             _performEligibilityCodeHistoryReportUseCase = performEligibilityCodeHistoryReportUse;
             _validateEligibilityCodeUseCase = validateEligibilityCodeUseCase;
         }
         public async Task<IActionResult> Reports()
         {
-            if (!IsWorkingFamiliesEnabledForLA())
-            { return RedirectToAction("NotFound", "Error"); }
             await GetDfeClaimsAsync();
             return View();
         }
         public IActionResult Code_Search()
         {
-            if (!IsWorkingFamiliesEnabledForLA())
-            { return RedirectToAction("NotFound", "Error"); }
-
             var model = new EligibilityCodeSearchViewModel();
 
             var errorsJson = TempData["Errors"]?.ToString();

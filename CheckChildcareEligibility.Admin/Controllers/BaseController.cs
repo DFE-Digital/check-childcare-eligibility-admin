@@ -1,6 +1,5 @@
 using CheckChildcareEligibility.Admin.Domain.DfeSignIn;
 using CheckChildcareEligibility.Admin.Authorization;
-using CheckChildcareEligibility.Admin.Helpers;
 using CheckChildcareEligibility.Admin.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,14 +14,10 @@ public class BaseController : Controller
     protected DfeClaims? _Claims;
 
     private readonly IDfeSignInApiService _dfeSignInApiService;
-    private readonly IConfiguration _config;
 
-    public BaseController(
-        IDfeSignInApiService dfeSignInApiService,
-        IConfiguration configuration)
+    public BaseController(IDfeSignInApiService dfeSignInApiService)
     {
         _dfeSignInApiService = dfeSignInApiService;
-        _config = configuration;
     }
 
     public async Task GetDfeClaimsAsync()
@@ -76,14 +71,5 @@ public class BaseController : Controller
     internal int GetLocalAuthorityId()
     {
         return int.Parse(_Claims.Organisation.EstablishmentNumber);
-    }
-
-     public bool IsWorkingFamiliesEnabledForLA()
-    {
-        var localAuthorityId = _Claims.Organisation.EstablishmentNumber?.Trim();
-        
-        var betaList = _config.GetValue<string> ("FeatureFlags:LAsThatCanUseWF");
-     
-         return OrganisationRolesHelper.IsWorkingFamiliesEnabledForLA(betaList, localAuthorityId);
     }
 }

@@ -13,7 +13,6 @@ public sealed class MefcsLocalAuthorityAuthorizationHandler
     public const string UnauthorizedOrganization = "UnauthorizedOrganization";
     public const string UnauthorizedRole = "UnauthorizedRole";
 
-    private const string RequiredRoleCode = "mefcsLocalAuthority";
     private readonly IDfeSignInApiService _dfeSignInApiService;
 
     public MefcsLocalAuthorityAuthorizationHandler(IDfeSignInApiService dfeSignInApiService)
@@ -78,10 +77,7 @@ public sealed class MefcsLocalAuthorityAuthorizationHandler
             httpContextWithClaims.Items[DfeClaimsItem] = claims;
         }
 
-        var hasRequiredRole = claims.Roles?.Any(role =>
-            role.Code?.Equals(RequiredRoleCode, StringComparison.OrdinalIgnoreCase) == true) == true;
-
-        if (!hasRequiredRole)
+        if (!MefcsLocalAuthorityPolicy.HasRequiredRole(claims.Roles))
         {
             context.Fail();
             if (context.Resource is HttpContext httpContext)

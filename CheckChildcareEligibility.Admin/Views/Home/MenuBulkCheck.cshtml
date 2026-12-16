@@ -19,25 +19,22 @@
             <p class="govuk-">Choose which eligibility you want to run a check for.</p>
 
 			<div class="dfe-grid-container">
-				@if (ViewBag.CanUseWorkingFamilies)
-				{
-					<div class="dfe-card">
-						<div class="dfe-card-container">
-							<h2 class="govuk-heading-m">
-								<form method="post" action="@Url.Action("MenuBulkCheck", "Home")">
-									<input type="hidden" name="eligibilityType" value="WF" />
-									<button class="button-as-link-dfe-card-style govuk-link govuk-link--no-visited-state dfe-card-link--header"
-											type="submit">
-										@EligibilityTypeConstants.Labels["WF"]
-									</button>
-								</form>
-							</h2>
-							<p>
-								30 hours free childcare for children aged 9 months to 4 years.
-							</p>
-						</div>
+				<div class="dfe-card">
+					<div class="dfe-card-container">
+						<h2 class="govuk-heading-m">
+							<form method="post" action="@Url.Action("MenuBulkCheck", "Home")">
+								<input type="hidden" name="eligibilityType" value="WF" />
+								<button class="button-as-link-dfe-card-style govuk-link govuk-link--no-visited-state dfe-card-link--header"
+										type="submit">
+									@EligibilityTypeConstants.Labels["WF"]
+								</button>
+							</form>
+						</h2>
+						<p>
+							30 hours free childcare for children aged 9 months to 4 years.
+						</p>
 					</div>
-				}
+				</div>
 
 				<div class="dfe-card">
 					<div class="dfe-card-container">

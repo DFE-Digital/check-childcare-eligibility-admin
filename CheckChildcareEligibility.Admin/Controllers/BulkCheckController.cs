@@ -36,7 +36,7 @@ public class BulkCheckController : BaseController
         IParseBulkCheckFileUseCase parseBulkCheckFileUseCase,
         IGetBulkCheckStatusesUseCase getBulkCheckStatusesUseCase,
         IDeleteBulkCheckFileUseCase deleteBulkCheckFileUseCase,        
-        IDfeSignInApiService dfeSignInApiService) : base(dfeSignInApiService, configuration)
+        IDfeSignInApiService dfeSignInApiService) : base(dfeSignInApiService)
     {
         _config = configuration;
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));

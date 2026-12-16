@@ -37,7 +37,7 @@ public class CheckController : BaseController
         IPerformEyppEligibilityCheckUseCase performEyppEligibilityCheckUseCase,
         IGetCheckStatusUseCase getCheckStatusUseCase,
         IValidateParentDetailsUseCase validateParentDetailsUseCase,
-        IDfeSignInApiService dfeSignInApiService) : base(dfeSignInApiService, configuration)
+        IDfeSignInApiService dfeSignInApiService) : base(dfeSignInApiService)
     {
         _config = configuration;
         _logger = logger;
