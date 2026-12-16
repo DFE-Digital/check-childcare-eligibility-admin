@@ -51,7 +51,7 @@ public class CheckEligibilityBulkResponse : CheckEligibilityBulkResponseBase
                 return "Eligible";
 
             case CheckEligibilityStatus.notEligible:
-                return "May not be eligible";
+                return "Not eligible at time of check";
 
             case CheckEligibilityStatus.error:
                 return IBulkExport.SystemErrorOutcome;

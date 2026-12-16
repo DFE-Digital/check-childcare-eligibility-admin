@@ -373,7 +373,7 @@ describe("Single check Working Families response views", () => {
       undefined,
       "Reconfirm between",
       undefined,
-      ["Not due yet"],
+      ["Not due yet", "Due now"],
     );
   });
 
