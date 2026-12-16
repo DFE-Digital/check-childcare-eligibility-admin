@@ -42,9 +42,9 @@
             <div id="accordion-content-2YO" class="govuk-accordion__section-content"
                  aria-labelledby="accordion-heading-2YO">
                 <p><strong>Eligible</strong> - The children of this parent or guardian are eligible for early learning for 2-year-olds.</p>
-                <p><strong>May not be eligible</strong> - The children of this parent or guardian may not be eligible for early learning for 2-year-olds. If they wish to appeal, ask the parent or guardian for evidence. <!-- <a href="#">View the list of acceptable evidence</a>.--> </p>
-                <p><strong>Information does not match records</strong> - This parent or guardian's personal information doesn't match the departmental records. Either their data was entered incorrectly or their entitlement isn't currently updated on the system.</p>
-                <p><strong>System error - try again later</strong> - There was a problem accessing this parent or guardian's data to obtain a result. You should try again later.</p>
+                <p><strong>Not eligible at time of check</strong> -  The children of this parent or guardian are not eligible for early learning for 2-year-olds at the time of the check. If the parent or guardian thinks they are eligible, ask them to provide supporting evidence. @Html.ActionLink("View the list of acceptable evidence", "_2yo_Guidance", "Check", null, new { @class = "govuk-link"}).</p>
+                <p><strong>Information does not match records</strong> - We were unable to match the parent or guardian details with other government department records. Check that you entered the parent or guardian last name in full and that all other details are correct.</p>
+                <p><strong>System error</strong> - There was a problem with the service. When there is a system error, there will be additional Error code and Correlation ID columns in the CSV file. You can copy and paste codes and IDs to report errors to our support team using the <a target="_blank" href="https://customerhelpportal.education.gov.uk/">Customer Help Portal</a></p>
             </div>
         </div>
 
@@ -60,9 +60,9 @@
             <div id="accordion-content-EYPP" class="govuk-accordion__section-content"
                  aria-labelledby="accordion-heading-EYPP">
                 <p><strong>Eligible</strong> - The children of this parent or guardian are eligible for early years pupil premium.</p>
-                <p><strong>May not be eligible</strong> - The children of this parent or guardian may not be eligible for early years pupil premium. If they wish to appeal, ask the parent or guardian for evidence. <!-- <a href="#">View the list of acceptable evidence</a>. --></p>
-                <p><strong>Information does not match records</strong> - This parent or guardian's personal information doesn't match the departmental records. Either their data was entered incorrectly or their entitlement isn't currently updated on the system.</p>
-                <p><strong>System error - try again later</strong> - There was a problem accessing this parent or guardian's data to obtain a result. You should try again later.</p>
+                <p><strong>Not eligible at time of check</strong> - The children of this parent or guardian are not eligible for early years pupil premium at the time of the check. If the parent or guardian thinks they are eligible, ask them to provide supporting evidence. @Html.ActionLink("View the list of acceptable evidence", "Eypp_Guidance", "Check", null, new { @class = "govuk-link"}).</p>
+                <p><strong>Information does not match records</strong> - We were unable to match the parent or guardian details with other government department records. Check that you entered the parent or guardian last name in full and that all other details are correct.</p>
+                <p><strong>System error</strong> - There was a problem with the service. When there is a system error, there will be additional Error code and Correlation ID columns in the CSV file. You can copy and paste codes and IDs to report errors to our support team using the <a target="_blank" href="https://customerhelpportal.education.gov.uk/">Customer Help Portal</a></p>
             </div>
         </div>
     </div>
