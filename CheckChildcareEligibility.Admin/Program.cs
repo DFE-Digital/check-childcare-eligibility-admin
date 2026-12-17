@@ -48,7 +48,12 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 // Add services to the container.
 builder.Services.AddServices(builder.Configuration);
-builder.Services.AddSession();
+builder.Services.AddSession(options =>
+{
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
+
 
 builder.Services.AddScoped<ISessionContextService, SessionContextService>();
 
