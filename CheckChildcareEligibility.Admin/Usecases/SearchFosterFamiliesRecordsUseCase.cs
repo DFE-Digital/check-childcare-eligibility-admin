@@ -28,7 +28,8 @@ namespace CheckChildcareEligibility.Admin.Usecases
                 request.PageNumber,
                 request.PageSize,
                 request.ChildRecordStatusFilter,
-                request.NINOFilter);
+                request.NINOFilter,
+				request.IgnorePagination);
 
             if (response == null)
             {

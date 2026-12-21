@@ -5,7 +5,7 @@ namespace CheckChildcareEligibility.Admin.Gateways.Interfaces;
 
 public interface IFosterFamiliesGateway
 {
-    Task<FosterFamiliesSearchResponse> GetFosterFamiliesSearchRecords(int pageNumber, int pageSize, string childRecordStatusFilter, string ninoFilter = "");
+    Task<FosterFamiliesSearchResponse> GetFosterFamiliesSearchRecords(int pageNumber, int pageSize, string childRecordStatusFilter, string ninoFilter = "", bool ignorePagination = false);
 
     Task<FosterFamilyCreatedResponse> CreateFosterFamily(FosterFamilyRequest request);
 

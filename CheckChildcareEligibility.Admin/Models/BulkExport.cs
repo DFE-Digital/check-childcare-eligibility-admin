@@ -59,3 +59,30 @@ public class BulkExportWorkingFamilies : IBulkExport
     // 28-11-2025 This will be the returned VSD from the API for now
     [Index(4), Name("Validity start date")] public string ValidityStartDate { get; set; }
 }
+
+public class BulkExportFosterFamilies
+{
+	[Name("Child name")]
+	public string ChildName { get; set; }
+
+	[Name("Child date of birth")]
+	public string ChildDateOfBirth { get; set; }
+
+	[Name("Eligibility code")]
+	public string EligibilityCode { get; set; }
+
+	[Name("Carer name")]
+	public string CarerName { get; set; }
+
+	[Name("Eligibility confirmed on")]
+	public string EligibilityConfirmedOn { get; set; }
+
+	[Name("Reconfirm by")]
+	public string ReconfirmBy { get; set; }
+
+	[Name("Grace period ends")]
+	public string GracePeriodEnds { get; set; }
+
+	[Name("Reconfirmation status")]
+	public string ReconfirmationStatus { get; set; }
+}

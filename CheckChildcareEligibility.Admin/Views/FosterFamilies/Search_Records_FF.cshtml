@@ -16,12 +16,19 @@
             @Html.ActionLink("Add foster family", "EnterCarer", "FosterFamilies", null, new{ @class = "govuk-button govuk-!-margin-bottom-9" })
 
             <h2 class="govuk-heading-m">Active eligibility codes</h2>
-             <partial name="Shared/SearchRecordsTablePartial" model="Model">
-        </div>
+            <partial name="Shared/SearchRecordsTablePartial" model="Model">
+            </div>
 
-        <h2 class="govuk-heading-m">Archived eligibility codes</h2>
-        <a href="@Url.ActionLink("Search", "FosterFamilies", new { ChildRecordStatusFilter = FosterFamiliesConstants.Status.Archived })" role="button" draggable="false" class="govuk-button  govuk-button--secondary govuk-!-margin-bottom-9" data-module="govuk-button">
-            View archived codes
-        </a>
+            @if (Model.TotalNumberOfRecords > 0)
+            {
+                <p class="govuk-!-margin-bottom-6">
+                    <a href="@Url.Action("FosterFamilies_file_download", "FosterFamilies")">Download as CSV file</a>
+                </p>
+            }
+
+            <h2 class="govuk-heading-m">Archived eligibility codes</h2>
+            <a href="@Url.ActionLink("Search", "FosterFamilies", new { ChildRecordStatusFilter = FosterFamiliesConstants.Status.Archived })" role="button" draggable="false" class="govuk-button  govuk-button--secondary govuk-!-margin-bottom-9" data-module="govuk-button">
+                View archived codes
+            </a>
+        </div>
     </div>
-</div>
