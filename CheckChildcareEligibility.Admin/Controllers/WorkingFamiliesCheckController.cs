@@ -123,6 +123,8 @@ public class WorkingFamiliesCheckController : BaseController
                     return View("Loader_WF", parentAndChild);
                 case CheckEligibilityStatus.notFound:
                     return View("Outcome/Not_Found_WF", parentAndChild);
+                case CheckEligibilityStatus.error:
+                    return View("Outcome/Technical_Error_WF");
                 default:
                     var responseItem = JsonConvert.DeserializeObject<CheckEligibilityResponse>(responseJson);
                     var result = await _performWFEligibilityCheckUseCase.GetItemAsync($"/internal/working-families{responseItem.Links.Get_EligibilityCheck}");
