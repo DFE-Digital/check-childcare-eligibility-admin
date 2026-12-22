@@ -91,8 +91,7 @@ public class FosterFamiliesControllerTests : TestBase
             _reconfirmCode.Object,
             _updateChild.Object,
             _dfeSignIn.Object,
-            _fosterFamiliesGateway.Object,
-            _configMock.Object)
+            _fosterFamiliesGateway.Object)
         {
             ControllerContext = new ControllerContext
             {

@@ -4,7 +4,6 @@ using CheckChildcareEligibility.Admin.Infrastructure;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
 using Moq;
 using System.Security.Claims;
 
@@ -20,12 +19,7 @@ internal class HomeControllerTests : TestBase
     public void SetUp()
     {
         _mockDfeSignInApiService = new Mock<IDfeSignInApiService>();
-        var featureFlagSection = new Mock<IConfigurationSection>();
-        featureFlagSection.Setup(section => section.Value).Returns(string.Empty);
-        _configMock
-            .Setup(configuration => configuration.GetSection("FeatureFlags:LAsThatCanUseWF"))
-            .Returns(featureFlagSection.Object);
-        _sut = new HomeController(_mockDfeSignInApiService.Object, _configMock.Object);
+        _sut = new HomeController(_mockDfeSignInApiService.Object);
         base.SetUp();
         _sut.ControllerContext.HttpContext = _httpContext.Object;
         _sut.GetDfeClaimsAsync().Wait();
@@ -120,28 +114,20 @@ internal class HomeControllerTests : TestBase
     }
 
     [Test]
-    public void Given_MenuSingleCheck_Get_ReturnsView()
+    public void Given_MenuSingleCheck_Get_ReturnsViewWithClaims()
     {
-        // Arrange
-        
-        // Act
-        var result = _sut.MenuSingleCheck();
+        var viewResult = _sut.MenuSingleCheck().Should().BeOfType<ViewResult>().Which;
 
-        // Assert
-        var viewResult = result as ViewResult;
         viewResult.ViewName.Should().Be("MenuSingleCheck");
-        viewResult.ViewData["CanUseWorkingFamilies"].Should().Be(true);
+        viewResult.Model.Should().BeOfType<DfeClaims>();
     }
 
     [Test]
-    public void Given_MenuBulkCheck_Get_ReturnsViewWithWorkingFamiliesAvailability()
+    public void Given_MenuBulkCheck_Get_ReturnsViewWithClaims()
     {
-        // Act
-        var result = _sut.MenuBulkCheck();
+        var viewResult = _sut.MenuBulkCheck().Should().BeOfType<ViewResult>().Which;
 
-        // Assert
-        var viewResult = result as ViewResult;
-        viewResult.ViewData["CanUseWorkingFamilies"].Should().Be(true);
+        viewResult.Model.Should().BeOfType<DfeClaims>();
     }
 
     [Test]
