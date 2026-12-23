@@ -482,3 +482,38 @@ caption {
     min-width: 180px
 }
 /*END - Custom styling for Event_History.cshtml */
+
+/* BEGIN - no-print and print-only styles for _Layout and printable views (Copied from FSM) */
+.print-only {
+    display: none;
+}
+
+@media print {
+    body {
+        filter: grayscale(100%);
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+    }
+
+        .print-only.crown-logo {
+            display: flex !important;
+            flex-direction: column;
+            align-items: flex-start;
+            /* or center if you prefer */
+            gap: 4px;
+            text-align: center;
+        }
+
+    .crown-logo img {
+        display: block;
+        margin: 0 auto 4px;
+    }
+}
+
+/* END - no-print and print-only styles for _Layout and printable views (Copied from FSM) */

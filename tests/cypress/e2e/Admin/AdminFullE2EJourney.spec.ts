@@ -202,7 +202,7 @@ describe('Full journey of checking eligibility in LA portal', () => {
         cy.url().should('include', 'Check/Loader');
 
         // Parent not found outcome
-        cy.get('.govuk-notification-banner__content', { timeout: 80000 }).should('include.text', 'The personal information you entered does not match departmental records.');
+        cy.get('.govuk-notification-banner__content', { timeout: 80000 }).should('include.text', 'The parent or guardian details you entered do not match records.');
 
         // Verify parent details displayed
         cy.get('.govuk-summary-list').within(() => {
