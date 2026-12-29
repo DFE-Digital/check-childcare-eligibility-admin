@@ -3,7 +3,9 @@
 }
 
 @section Head {
-    <meta http-equiv="refresh" content="0; url='@Url.Action("Bulk_Loader", "BulkCheck")'" />
+    <noscript>
+        <meta http-equiv="refresh" content="5;url=@Url.Action("Loader", "Check")" />
+    </noscript>
 }
 
 <div class="govuk-grid-column-full">

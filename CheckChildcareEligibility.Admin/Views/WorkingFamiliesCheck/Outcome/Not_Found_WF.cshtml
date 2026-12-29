@@ -18,11 +18,12 @@
                     </h2>
                 </div>
                 <div class="govuk-notification-banner__content">
-                    <p class="govuk-notification-banner__heading">The personal information you entered does not match departmental records.</p>
+                    <p class="govuk-notification-banner__heading">The details you entered do not match records.</p>
+                    <p>We were unable to match these details with other government department records.</p>
                 </div>
             </div>
 
-            <h1 class="govuk-heading-l">Parent or guardian details</h1>
+            <h2 class="govuk-heading-m">Details checked</h2>
 
             <div class="govuk-body">
                 <dl class="govuk-summary-list">
@@ -56,10 +57,13 @@
                 </dl>
             </div>
 
-            <h1 class="govuk-heading-l">What to do next</h1>
+            <h2 class="govuk-heading-m">What to do next</h2>
             <p class="govuk-body">Check that you entered the parent or guardian last name in full and that all other details are correct.</p>
-            <p class="govuk-body">If this keeps happening, <a href="#" id="print-link">print this page</a> for the parent or guardian to check their details.</p>
-            <p class="govuk-body">@Html.ActionLink("Try again", "Enter_Details_WF", "WorkingFamiliesCheck", new { clearData = true }, new { @class = "govuk-button" })</p>
+            
+            <div class="no-print">
+                <p class="govuk-body">If this keeps happening, <a href="#" id="print-link">print this page</a> for the parent or guardian to check their details.</p>
+                <p class="govuk-body">@Html.ActionLink("Try again", "Enter_Details", "Check", new { clearData = true }, new { @class = "govuk-button" })</p
+            </div>
         </div>
     </div>
 </div>

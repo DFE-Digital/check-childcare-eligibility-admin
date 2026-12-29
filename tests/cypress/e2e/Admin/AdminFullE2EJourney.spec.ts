@@ -40,6 +40,8 @@ describe('Full journey of checking eligibility in LA portal', () => {
                 .siblings('.govuk-summary-list__value')
                 .should('contain.text', parentNass);
         });
+
+        cy.get
     };
 
     beforeEach(() => {
@@ -77,6 +79,7 @@ describe('Full journey of checking eligibility in LA portal', () => {
 
         // Eligible outcome page - LA specific view
         cy.get('.govuk-notification-banner__heading', { timeout: 80000 }).should('include.text', 'The children of this parent or guardian are eligible');
+        cy.get('.govuk-notification-banner__title').should('contain.text', 'Children eligible');
 
         // Verify parent details displayed
         cy.get('.govuk-summary-list').within(() => {
@@ -140,6 +143,7 @@ describe('Full journey of checking eligibility in LA portal', () => {
 
         // Not eligible outcome - LA specific view
         cy.get('.govuk-notification-banner__heading', { timeout: 80000 }).should('include.text', 'The children of this parent or guardian are not eligible for');
+        cy.get('.govuk-notification-banner__title').should('contain.text', 'Not eligible');
 
         // Verify parent details displayed
         cy.get('.govuk-summary-list').within(() => {
@@ -202,7 +206,8 @@ describe('Full journey of checking eligibility in LA portal', () => {
         cy.url().should('include', 'Check/Loader');
 
         // Parent not found outcome
-        cy.get('.govuk-notification-banner__content', { timeout: 80000 }).should('include.text', 'The personal information you entered does not match departmental records.');
+        cy.get('.govuk-notification-banner__content', { timeout: 80000 }).should('include.text', 'The parent or guardian details you entered do not match records.');
+        cy.get('.govuk-notification-banner__title').should('contain.text', 'Check failed');
 
         // Verify parent details displayed
         cy.get('.govuk-summary-list').within(() => {
@@ -244,6 +249,7 @@ describe('Full journey of checking eligibility in LA portal', () => {
             if ($body.find('.govuk-notification-banner__heading:contains("There has been a technical error")').length > 0) {
                 // Technical error found, continue with verification
                 cy.get('.govuk-notification-banner__heading').should('include.text', 'There has been a technical error');
+                cy.get('.govuk-notification-banner__title').should('contain.text', 'Technical error');
 
                 // Verify the try again link exists
                 cy.contains('Try again later').should('exist');
