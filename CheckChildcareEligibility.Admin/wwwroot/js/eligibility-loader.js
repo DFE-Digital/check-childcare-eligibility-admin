@@ -16,7 +16,6 @@ function checkStatus() {
             const currentContainer = currentContent.parentElement;
             const newContainer = newContent?.parentElement;
 
-            // Ignore an unexpected response or a poll superseded by another response.
             if (!newContent || !currentContainer || !newContainer) {
                 return;
             }
@@ -24,6 +23,15 @@ function checkStatus() {
             if (newContent.getAttribute("data-type") !== currentContent.getAttribute("data-type")) {
                 currentContainer.innerHTML = newContainer.innerHTML;
                 document.title = doc.title;
+
+                // Re-attach print handler
+                const printLink = document.getElementById("print-link");
+                if (printLink) {
+                    printLink.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        window.print();
+                    });
+                }
 
                 if (!newContent.getAttribute("data-url")) {
                     clearInterval(loaderTimer);
